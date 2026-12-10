@@ -6,6 +6,7 @@ All 13 `@docframes/*` packages share one version and are released together.
 
 1. Create the organization `docframes` on npmjs.com (free plan: unlimited public packages).
 2. `pnpm login`
+3. After the first release, delete the note about npm at the top of `README.md` and `README.vi.md`.
 
 ## Every release
 
@@ -22,6 +23,8 @@ Commit, then publish from a clean working tree:
 pnpm -r publish
 git tag v0.2.0 && git push --tags
 ```
+
+npm asks for two-factor approval. It prints the link as `***`, so press Enter instead of copying it. Enter opens the default browser; to use the one that holds your passkey: `npm_config_browser="open -a 'Google Chrome'" pnpm -r publish` (macOS).
 
 A published version can never be changed, only followed by a new one. `pnpm -r publish --dry-run` shows what would be sent.
 
