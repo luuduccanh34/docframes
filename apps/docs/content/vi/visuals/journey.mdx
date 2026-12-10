@@ -1,0 +1,75 @@
+---
+title: Hành trình 3D
+description: Kể một data flow bằng cảnh 3D cuộn theo, viết bằng một file dữ liệu.
+section: visuals
+order: 5
+prerequisites: [visuals/flow]
+related: [spark/data-flow]
+---
+
+Đây là khung chuẩn cho **data flow**: người đọc cuộn trang để đi theo một món dữ liệu, từ câu hỏi tới câu trả lời. Trước đó họ được biết bài toán và làm quen các thành phần.
+
+<Journey id="supermart" />
+
+<Journey id="order-paid" />
+
+Hai bài dùng chung một khung. Mỗi bài chỉ là một file `*.journey.ts`, không có code 3D.
+
+## Khi nào dùng
+
+Dùng khi trả lời được cả ba câu:
+
+- Có một món dữ liệu cụ thể để đi theo không?
+- Có điểm bắt đầu và điểm kết thúc không?
+- Dữ liệu có đổi chỗ hoặc đổi dạng ở từng bước không?
+
+Nếu không, hãy dùng sơ đồ hoặc flow từng bước.
+
+## Viết dữ liệu
+
+```ts
+export const ordersJourney = defineJourney({
+  schemaVersion: 1,
+  kind: "journey",
+  id: "orders",
+  // …
+  world: {
+    floors: [{ id: "m1", name: "M1", rects: [[8, -3, 28, 3]] }],          // mỗi sàn là một máy
+    places: [
+      { id: "source", shape: "bin", at: [0, 0], number: "0" },            // thùng: partition
+      { id: "task", shape: "gate", at: [13, 0], on: "m1" },               // cửa: nơi xử lý
+      { id: "result", shape: "bin", at: [25, 0], on: "m1", tone: "done" },
+    ],
+    belts: [{ id: "lane", points: [[2, 0], [22, 0]] }],                   // băng chuyền: cùng máy
+  },
+  stations: [
+    {
+      id: "filter",
+      title: "Sai quý thì dừng ở đây",
+      acts: [                                                             // chuyện xảy ra ở trạm này
+        { do: "move", who: ["row-1", "row-2"], to: "lane/task", t: [0, 8] },
+        { do: "pass", who: ["row-1", "row-2"], through: "task", to: "result", t: [9, 17], each: 3 },
+      ],
+      // …
+    },
+  ],
+})
+```
+
+Bạn chỉ khai báo vật nào đứng ở đâu và chuyện gì xảy ra. Đường bay, máy quay, nhãn, cuộn lui và bản điện thoại do khung lo.
+
+## Khung không cho vẽ sai
+
+`docframes check` từ chối những hình sẽ làm người học hiểu nhầm:
+
+- Dữ liệu sang máy khác mà không đi xe tải, vì như vậy chi phí mạng bị giấu đi.
+- Cộng lại mà tổng không khớp.
+- Sự cố kể như chuyện chắc chắn xảy ra. Tiêu đề phải mở đầu bằng “Nếu”.
+- Nhãn mà chưa giới thiệu ở chặng Thành phần.
+
+## Bắt đầu một bài mới
+
+1. Trả lời 20 câu trong `ai/frames/flow-1/SPEC.md`, mục 13.
+2. `pnpm docframes new journey <id> src/visuals/<chủ đề>` để có file khung.
+3. Điền file, thêm vào `src/visuals/journeys.ts`, chạy `pnpm docframes check`.
+4. Đặt `<Journey id="…" />` vào trang bài học.

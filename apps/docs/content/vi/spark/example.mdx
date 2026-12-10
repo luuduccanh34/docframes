@@ -1,0 +1,29 @@
+---
+title: "Kể lại bằng phòng kế toán"
+description: "Cùng 12 hóa đơn, cùng các bước, nhưng mỗi thành phần là một người hoặc một chiếc hộp."
+section: spark
+order: 5
+topic: spark
+part: example
+prerequisites: [spark/data-flow]
+---
+
+Đây vẫn là flow ở phần trước. Tên kỹ thuật nằm ở dòng nhỏ dưới mỗi ô. Bấm **Kỹ thuật** để đổi qua lại ngay tại bước đang xem.
+
+<StepPlayer id="supermart-job" view="everyday" />
+
+## Khi phòng kế toán có 3 tỷ hóa đơn
+
+Các bước không đổi. Đổi là số người và chỗ bị nghẽn.
+
+<Compare
+  columns={["12 hóa đơn (đo trong lab)", "3 tỷ hóa đơn (ước lượng)"]}
+  rows={[
+    { label: "Số thùng, tức task của Stage 1", values: ["3", "khoảng 2.400"] },
+    { label: "Dòng phải chuyển bàn", values: ["10", "tối đa 12 triệu"] },
+    { label: "Số hộp dán nhãn", values: ["4", "200 (mặc định)"] },
+    { label: "Chỗ nghẽn", values: ["không có", "mở thùng (đọc file)"] },
+  ]}
+/>
+
+<Claim level="illustration" source="spark/docs/03-core-flow.md 1.11">Cột 3 tỷ là phép tính từ 300 GB, 128 MB mỗi partition và 5.000 khóa, không phải số đo.</Claim>

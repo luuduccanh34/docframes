@@ -1,0 +1,49 @@
+---
+title: "What happens to the data?"
+description: "Follow 12 orders through 3 stages and see every row dropped, moved and merged."
+section: spark
+order: 4
+topic: spark
+part: data-flow
+prerequisites: [spark/system-flow]
+related: [visuals/flow]
+---
+
+The question: Q4 revenue per product, keeping the 2 best sellers per region. At each step, the table under the explanation shows which rows go in and which come out. Point at an output row to see what it was made from.
+
+<StepPlayer id="supermart-job" />
+
+## The whole journey on one screen
+
+The large number on each button is how many rows are left after that step: 12 → 10 → 10 → 10 → 5 → 4.
+
+<DataTrace id="supermart-job" />
+
+<Expandable title="Why are there still 10 rows after the pre-sum?" tag="partial aggregate">
+  The pre-sum only merges rows with the same `(region, product)` key **within one task**. With 12 orders, no task sees the same key twice. With 3 billion orders and 5,000 keys, each task writes at most 5,000 rows, so all of Stage 1 sends at most 12 million rows through the shuffle.
+
+  <Claim level="illustration" source="spark/docs/03-core-flow.md 1.11" />
+</Expandable>
+
+## AQE off and on
+
+<Compare
+  caption="Tasks per stage, same SuperMart query"
+  columns={["AQE off", "AQE on"]}
+  highlight={1}
+  rows={[
+    { label: "Stage 1 (map)", values: ["3", "3"], note: "one task per file" },
+    { label: "Stage 2 (reduce)", values: ["4", "1"], note: "4 small partitions coalesced" },
+    { label: "Stage 3 (rank)", values: ["4", "1"] },
+    { label: "Shuffle files written by Stage 1", values: ["same", "same"], note: "AQE only changes the read side" },
+  ]}
+/>
+
+<Claim level="measured" source="spark/docs/03-core-flow.md 1.10">A single local run with `shuffle.partitions = 4`, not a benchmark.</Claim>
+
+<Quiz
+  question="What changes when AQE is on?"
+  options={["Stage 1 writes fewer shuffle files", "Fewer reduce tasks read the shuffle", "The data no longer needs a shuffle"]}
+  answer={1}
+  explanation="AQE only changes the number of reading tasks, based on each partition's real size. The files map tasks wrote stay the same, and the shuffle still happens."
+/>

@@ -1,0 +1,27 @@
+---
+title: Icon
+description: Hai bộ icon có tên, dùng được ngay trong file dữ liệu. Một bộ cho kỹ thuật, một bộ cho ví dụ đời thường.
+section: design
+order: 3
+related: [visuals/diagram]
+---
+
+## Loại node
+
+Mỗi node trong sơ đồ có một `kind`. Kind quyết định màu nền và icon mặc định. Đặt `icon` trên node để đổi icon mà giữ màu.
+
+<NodeKinds />
+
+## Icon kỹ thuật
+
+<IconGallery group="tech" />
+
+## Icon đời thường
+
+Dùng cho `<Analogy icon="...">` và trường `analogy.icon` trong flow. Chọn vật mà người đọc đã thấy hằng ngày: siêu thị, bưu cục, bếp, xe tải.
+
+<IconGallery group="life" />
+
+<Callout variant="note">
+  Danh sách đầy đủ ở `ai/catalog/icons.json`. Thiếu icon thì thêm vào `packages/icons/src/names.ts` và map Lucide tương ứng trong `index.tsx`; `docframes validate` sẽ báo nếu file dữ liệu dùng tên chưa có.
+</Callout>

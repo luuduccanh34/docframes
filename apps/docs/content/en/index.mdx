@@ -1,0 +1,35 @@
+---
+title: Docframes
+description: The shared UI foundation for the knowledge hub's learning repos. Turns dry knowledge into diagrams, step-by-step flows and everyday analogies.
+section: start
+order: 1
+related: [getting-started, spark/what]
+---
+
+Each repo in the knowledge hub covers one tech stack: Spark, an AI platform, a data system. Every one of them needs the same three things: **the big-picture architecture**, **how each component works as a flow**, and **small details placed where they belong in the larger flow**. Docframes packages those into one shared kit, so a new repo only writes content.
+
+<Diagram id="docframes-system" height={380} />
+
+Click a block to read its explanation. The block with the heavy border is the core.
+
+## Three layers
+
+<Steps>
+  <Step title="Content is data">
+    Articles are bilingual MDX. Diagrams and flows are `*.diagram.ts` and `*.flow.ts` files following a fixed schema, not hand-drawn code. AI can write them and a machine can check them.
+  </Step>
+  <Step title="The core is packages">
+    `@docframes/diagram`, `@docframes/flow`, `@docframes/learn` and `@docframes/content` are imported and updated by bumping a version. Fix once, every repo benefits.
+  </Step>
+  <Step title="The shell is a registry">
+    Header, sidebar, table of contents and search are copied into each repo through a shadcn registry, so each repo can adjust them without forking the framework.
+  </Step>
+</Steps>
+
+## Quick look
+
+The most complete example is [the Spark topic](/en/spark/what), in its six parts: what it is, the problem, the system flow, the data flow row by row, an everyday example, and the versions.
+
+<Callout variant="tip" title="Keyboard">
+  Press <kbd>⌘K</kbd> to search. In a step-by-step flow, use the left and right arrow keys to move between steps.
+</Callout>

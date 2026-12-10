@@ -1,0 +1,53 @@
+{
+  "name": "@docframes/learn",
+  "version": "0.1.0",
+  "description": "Learning components for Docframes: Callout, Analogy, Claim, Compare, Expandable, CodeBlock, Quiz, Term, Steps.",
+  "license": "MIT",
+  "homepage": "https://github.com/luuduccanh34/docframes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luuduccanh34/docframes.git",
+    "directory": "packages/learn"
+  },
+  "bugs": "https://github.com/luuduccanh34/docframes/issues",
+  "type": "module",
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.tsx",
+    "./code-block": "./src/CodeBlock.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@docframes/flow": "workspace:*",
+    "@docframes/i18n": "workspace:*",
+    "@docframes/icons": "workspace:*",
+    "@docframes/tokens": "workspace:*",
+    "@docframes/ui": "workspace:*",
+    "shiki": "^3.4.2"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=0.500.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,35 @@
+---
+title: Docframes
+description: Nền UI chung cho các repo học tập trong knowledge hub. Biến kiến thức khô thành sơ đồ, flow từng bước và ví dụ đời thường.
+section: start
+order: 1
+related: [getting-started, spark/what]
+---
+
+Mỗi repo trong knowledge hub nói về một techstack: Spark, một nền tảng AI, một hệ dữ liệu. Repo nào cũng cần ba thứ giống nhau: **kiến trúc tổng quan**, **flow hoạt động của từng thành phần**, và **chi tiết nhỏ nằm đúng chỗ trong luồng lớn**. Docframes gom ba thứ đó thành một bộ dùng chung, để repo mới chỉ phải viết nội dung.
+
+<Diagram id="docframes-system" height={380} />
+
+Bấm vào từng khối để xem giải thích. Khối có viền đậm là phần trung tâm.
+
+## Ba lớp
+
+<Steps>
+  <Step title="Nội dung là dữ liệu">
+    Bài viết là MDX song ngữ. Sơ đồ và flow là file `*.diagram.ts`, `*.flow.ts` theo schema cố định, không phải code vẽ tay. AI viết được, máy kiểm tra được.
+  </Step>
+  <Step title="Phần lõi là package">
+    `@docframes/diagram`, `@docframes/flow`, `@docframes/learn`, `@docframes/content` được import và cập nhật bằng cách nâng version. Sửa một chỗ, mọi repo hưởng.
+  </Step>
+  <Step title="Giao diện khung là registry">
+    Header, sidebar, mục lục, tìm kiếm được copy vào repo qua shadcn registry. Mỗi repo chỉnh được mà không fork cả framework.
+  </Step>
+</Steps>
+
+## Xem nhanh
+
+Ví dụ đầy đủ nhất là [chủ đề Spark](/vi/spark/what), đi đúng sáu phần: là gì, bài toán, system flow, data flow với từng dòng dữ liệu, ví dụ đời sống, và các phiên bản.
+
+<Callout variant="tip" title="Dùng bàn phím">
+  Nhấn <kbd>⌘K</kbd> để tìm kiếm. Trong flow từng bước, dùng phím mũi tên trái phải để chuyển bước.
+</Callout>

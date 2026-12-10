@@ -1,0 +1,50 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "docs",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/node24/bin:$PATH && cd apps/docs && corepack pnpm exec next dev --port 4300"
+      ],
+      "port": 4300
+    },
+    {
+      "name": "template",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/node24/bin:$PATH && cd templates/learning-site && corepack pnpm exec next dev --port 4310"
+      ],
+      "port": 4310
+    },
+    {
+      "name": "spark-site",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/node24/bin:$PATH && cd ../spark/site && corepack pnpm exec next dev --port 4330"
+      ],
+      "port": 4330
+    },
+    {
+      "name": "journey",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/node24/bin:$PATH && cd prototypes/journey && corepack pnpm dev"
+      ],
+      "port": 4320
+    },
+    {
+      "name": "notebook",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/node24/bin:$PATH && cd prototypes/notebook && corepack pnpm dev"
+      ],
+      "port": 4340
+    }
+  ]
+}

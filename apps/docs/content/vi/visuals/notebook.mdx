@@ -1,0 +1,77 @@
+---
+title: Sổ tay 3D
+description: Mở đầu một bộ tài liệu bằng một cuốn sổ có bìa, mục lục, tranh và hình để thử. Viết bằng một file dữ liệu.
+section: visuals
+order: 6
+prerequisites: [visuals/flow]
+related: [visuals/journey, spark/what]
+---
+
+Đây là khung chuẩn cho **lần đầu mở một bộ tài liệu**. Người đọc thấy một cuốn sổ, mở ra, xem mục lục rồi chọn trang để đọc.
+
+<Notebook id="spark" />
+
+Cuốn sổ chỉ là 3D ở bìa và khi lật. Lúc đọc, trang là HTML bình thường: chữ nét, chọn được, tìm được.
+
+## Một cuốn có những gì
+
+| Phần | Trả lời câu hỏi | Bắt buộc |
+|---|---|---|
+| Bìa | Tài liệu này nói về gì? | Có |
+| Mục lục | Có những phần nào, vào đâu trước? | Có |
+| Giới thiệu | Đọc cuốn này thế nào? | Có |
+| Tổng quan | Công nghệ này là gì, vì sao cần? | Có |
+| Kiến trúc | Nó gồm những gì? | Có |
+| Data flow, Ví dụ, Phiên bản | Dữ liệu đi đâu, dùng ra sao, đã đổi gì? | Nên có |
+
+Tổng quan có thể kèm **dạng truyện**: 8 đến 15 trang, mỗi trang một hình nổi và một, hai câu. Data flow có thể mở [hành trình 3D](/vi/visuals/journey).
+
+## Hình để thử
+
+Có đúng sáu kiểu, khai báo bằng `how`:
+
+| Kiểu | Người đọc làm | Dùng khi |
+|---|---|---|
+| `drag` | Kéo một thanh | Một con số làm kết quả thay đổi |
+| `toggle` | Đổi giữa hai bên | So sánh có và không có một thứ |
+| `steps` | Bấm từng bước | Thứ tự là điều cần hiểu |
+| `run` | Chạy, dừng, tua lại | Một việc diễn ra theo thời gian |
+| `touch` | Bấm vào một phần | Một hình có nhiều bộ phận |
+| `guess` | Chọn đáp án | Điều hay bị hiểu nhầm |
+
+Bạn viết sẵn từng trạng thái. Khung không tự tính ra số.
+
+```ts
+{
+  figure: {
+    how: "drag",
+    asks: "Thêm người có nhanh hơn không?",          // mỗi hình trả lời một câu hỏi
+    axis: "Số người làm",
+    claim: "illustration",                            // đo được hay chỉ minh họa
+    picture: { high: 200, things: [{ id: "box", is: "crate", at: [120, 150], hero: true }] },
+    states: [
+      { name: "1", says: "Một người làm lần lượt." },
+      { name: "2", says: "Hai người chia nhau.", put: { box: { at: [280, 150] } } },
+      { name: "3", says: "Ba người, mỗi người một thùng.", put: { box: { at: [440, 150] } } },
+    ],
+  },
+}
+```
+
+## Khung không cho thiếu
+
+`docframes check` báo lỗi khi:
+
+- Thiếu Giới thiệu, Tổng quan hoặc Kiến trúc.
+- Truyện dùng thuật ngữ trước trang cuối, hoặc trang cuối không nói ẩn dụ sai ở đâu.
+- Bản vẽ có quá 5 lớp, quá 4 khối một lớp hoặc quá 10 tên cùng lúc.
+- Trang data flow không có dữ liệu nào di chuyển.
+
+Nó cũng nhắc khi tóm tắt quá dài, chữ giữa hai hình quá nhiều, hoặc số đo thiếu nguồn.
+
+## Bắt đầu một cuốn mới
+
+1. Trả lời 16 câu trong `ai/frames/docs-2/SPEC.md`, mục 8.
+2. `pnpm docframes new notebook <id> src/visuals/<chủ đề>` để có file khung.
+3. Điền file, thêm vào `src/visuals/notebooks.ts`, chạy `pnpm docframes check`.
+4. Đặt `<Notebook id="…" />` vào trang đầu của chủ đề.

@@ -1,0 +1,52 @@
+---
+title: Một chủ đề, sáu phần
+description: Khung để dạy một công nghệ từ tổng quan tới chi tiết, và lệnh kiểm tra còn thiếu gì.
+section: start
+order: 3
+related: [spark/what, ai, visuals/flow]
+---
+
+Mỗi công nghệ là một **chủ đề** gồm sáu trang theo thứ tự cố định. Trang trước trả lời câu hỏi mà trang sau cần.
+
+<Compare
+  columns={["Trả lời câu hỏi", "Phải có"]}
+  rows={[
+    { label: "1. what", values: ["Nó là gì, làm gì, đứng ở đâu?", "Glance, Diagram"] },
+    { label: "2. problem", values: ["Vì sao nó ra đời? Ngoài đời giống chuyện gì?", "Analogy"] },
+    { label: "3. system-flow", values: ["Có những thành phần nào, phối hợp ra sao?", "Diagram hoặc StepPlayer"] },
+    { label: "4. data-flow", values: ["Dữ liệu biến đổi thế nào qua từng bước?", "Flow có data ở ít nhất 2 bước"] },
+    { label: "5. example", values: ["Kể lại bằng chuyện đời thường được không?", "StepPlayer góc nhìn đời sống"] },
+    { label: "6. versions", values: ["Mỗi bản sửa gì? Khi nào chọn công cụ khác?", "Versions, Compare"] },
+  ]}
+/>
+
+Một **ví dụ xuyên suốt** nối sáu trang lại: nó là câu hỏi ở phần 2, là từng dòng dữ liệu ở phần 4, là câu chuyện ở phần 5. Xem bản hoàn chỉnh ở [chủ đề Spark](/vi/spark/what).
+
+## Tạo chủ đề mới
+
+```bash
+pnpm docframes new topic kafka --title "Apache Kafka"
+```
+
+Lệnh tạo sáu trang, một sơ đồ, một flow có sẵn bảng dữ liệu mẫu và một file phiên bản. Chỗ nào cần viết đều ghi `TODO`. Trang thuộc chủ đề nhờ hai dòng trong frontmatter:
+
+```yaml
+topic: kafka
+part: data-flow
+```
+
+Có hai dòng này thì đầu trang tự hiện lộ trình sáu phần.
+
+## Kiểm tra
+
+```bash
+pnpm docframes check
+```
+
+Lệnh này chạy `docframes validate`, rồi kiểm tra cả site:
+
+- chủ đề thiếu phần nào, phần nào thiếu component bắt buộc;
+- data flow không có dòng dữ liệu nào;
+- sơ đồ, flow không tồn tại hoặc chưa đăng ký;
+- link trong trang bị hỏng, `TODO` còn sót;
+- số liệu `measured` hoặc `release-notes` chưa ghi nguồn (cảnh báo; thêm `--strict` để tính là lỗi).

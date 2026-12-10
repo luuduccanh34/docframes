@@ -1,0 +1,8 @@
+/* Only for the Remotion bundle, which has no Tailwind: a site gets these from its own setup. */
+:root {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+body {
+  margin: 0;
+}

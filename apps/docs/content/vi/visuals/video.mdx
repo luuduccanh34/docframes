@@ -1,0 +1,108 @@
+---
+title: Video từ flow
+description: Một flow đã viết xong có thể phát như video trong trang, hoặc xuất ra MP4, GIF, ảnh PNG và phụ đề. Không phải viết thêm kịch bản.
+section: visuals
+order: 4
+prerequisites: [visuals/flow]
+related: [design/motion, spark/what]
+---
+
+Phần này dùng [Remotion](https://www.remotion.dev): mỗi khung hình là một component React tính từ số thứ tự frame. Docframes dựng sẵn component đó từ dữ liệu flow, nên sửa flow là video đổi theo.
+
+## Bật video cho một site
+
+Video là phần **tùy chọn**, site mới không cài sẵn, vì Remotion có giấy phép riêng. Muốn dùng thì bật một lần:
+
+<Steps>
+  <Step title="Cài gói">
+    Chạy `pnpm add @docframes/video`. Site đang trỏ về bản clone bằng `link:` thì thêm gói này theo cùng kiểu.
+  </Step>
+  <Step title="Cho Next.js biên dịch">
+    Thêm `"@docframes/video"` vào `transpilePackages` trong `next.config.ts`.
+  </Step>
+  <Step title="Thêm component">
+    Chép `examples/components/video.tsx` trong thư mục mà `pnpm docframes guide` in ra vào `src/components/` của site. Ở bản clone, file này là `apps/docs/src/components/video.tsx`.
+  </Step>
+  <Step title="Đăng ký">
+    Khai báo `FlowVideo` trong `src/components/mdx-site.tsx` như đoạn dưới.
+  </Step>
+</Steps>
+
+```tsx
+import { DocframesVideo } from "./video"
+
+export const siteMdxComponents: MDXComponents = { FlowVideo: DocframesVideo }
+```
+
+Trang dùng `<FlowVideo>` mà site chưa bật thì `docframes check` báo lỗi. Chỉ cần xuất file bằng dòng lệnh thì làm bước đầu là đủ.
+
+## Phát trong trang
+
+<FlowVideo id="supermart-job" />
+
+```mdx
+<FlowVideo id="supermart-job" />
+```
+
+- Thanh thời gian chia theo bước của flow. Kéo để tua; phím mũi tên tua từng giây, phím cách để phát hoặc dừng.
+- Trên màn hình hẹp, video tự chuyển sang khung dọc để chữ vẫn đọc được.
+- Không tự phát. Nếu người xem bật "giảm chuyển động", camera cắt thẳng và gói tin đứng yên.
+- Remotion chỉ được tải khi người đọc cuộn tới gần video.
+
+## Khi nào dùng video, khi nào dùng StepPlayer
+
+<Compare
+  columns={["StepPlayer", "FlowVideo"]}
+  rows={[
+    { label: "Người học tự quyết định nhịp", values: [true, false] },
+    { label: "Bấm vào khối để đọc giải thích", values: [true, false] },
+    { label: "Xem liền một mạch", values: [false, true] },
+    { label: "Dùng được ngoài trang web (slide, README, chat)", values: [false, true] },
+    { label: "Dùng để", values: ["Học bài lần đầu", "Giới thiệu, ôn lại, chia sẻ"] },
+  ]}
+/>
+
+Trong bài học, StepPlayer là lựa chọn chính. Đừng đặt cả hai cho cùng một flow trong một trang.
+
+## Xuất file
+
+Chạy trong thư mục site. Kết quả nằm ở `out/video/`.
+
+```bash
+pnpm docframes render supermart-job                          # MP4 1920x1080
+pnpm docframes render supermart-job --captions --locale en   # kèm phụ đề .srt
+pnpm docframes render supermart-job --format portrait --theme dark
+pnpm docframes render supermart-job --type gif               # 960x540, cho README
+pnpm docframes render --all                                  # mọi flow của site
+pnpm docframes still supermart-job --step 4                  # PNG của một bước
+```
+
+| Tùy chọn | Giá trị |
+|---|---|
+| `--type` | `mp4` (mặc định), `webm`, `gif` |
+| `--format` | `landscape` 16:9 (mặc định), `portrait` 9:16 |
+| `--locale` | `vi` (mặc định), `en` |
+| `--theme` | `light` (mặc định), `dark` |
+| `--out` | Thư mục xuất |
+
+## Xem và chỉnh trong Studio
+
+```bash
+pnpm docframes studio
+```
+
+Remotion Studio mở ở cổng 4340 với mọi flow của site: tua từng frame, đổi ngôn ngữ và giao diện, xuất file từ giao diện.
+
+## Thời lượng
+
+Mỗi bước dài theo lượng chữ (khoảng 3,4 từ mỗi giây, từ 4 đến 20 giây). Muốn giữ một bước lâu hơn hay ngắn hơn, thêm `seconds`:
+
+```ts
+{ kind: "result", label: "…", seconds: 8 }
+```
+
+StepPlayer bỏ qua trường này.
+
+<Callout variant="warning" title="Giấy phép Remotion">
+  Remotion không phải mã nguồn mở theo nghĩa thông thường. Miễn phí cho cá nhân và công ty tối đa 3 người; công ty lớn hơn phải mua giấy phép. Xem [điều khoản](https://www.remotion.dev/docs/license). Các package Docframes khác không phụ thuộc vào Remotion.
+</Callout>

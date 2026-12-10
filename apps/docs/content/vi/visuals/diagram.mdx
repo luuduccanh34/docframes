@@ -1,0 +1,124 @@
+---
+title: Sơ đồ (Diagram IR)
+description: Sơ đồ là dữ liệu. Khai báo node, cạnh và nhóm; Docframes lo bố cục, màu, chú giải, giải thích khi bấm và drilldown.
+section: visuals
+order: 1
+related: [visuals/flow, design/icons]
+---
+
+## Một sơ đồ trông thế nào
+
+<Diagram id="spark-architecture" />
+
+Bấm **Driver** rồi chọn "Xem bên trong" để đi vào sơ đồ con. Thanh trên cùng hiện đường dẫn để quay lại.
+
+## File khai báo
+
+```ts
+import { defineDiagram } from "@docframes/diagram/validate"
+
+export const sparkArchitecture = defineDiagram({
+  schemaVersion: 1,
+  id: "spark-architecture",
+  title: { vi: "Kiến trúc Spark", en: "Spark architecture" },
+  layout: { mode: "grid" },              // hoặc "auto" (dagre tự xếp)
+  groups: [{ id: "cluster", label: "Cluster" }],
+  nodes: [
+    {
+      id: "driver",
+      kind: "service",                   // quyết định màu + icon
+      label: "Driver",
+      sublabel: "SparkContext",
+      emphasis: true,                    // viền đậm, không phụ thuộc màu
+      pos: { col: 1, row: 1 },
+      drilldown: "spark-driver",         // id sơ đồ con
+      explanation: { vi: "…", en: "…" }, // hiện khi bấm
+    },
+    // …
+  ],
+  edges: [{ from: "driver", to: "executor-1", label: "tasks", variant: "control" }],
+})
+```
+
+## Các trường
+
+<Compare
+  columns={["Trường", "Ý nghĩa"]}
+  rows={[
+    { label: "layout.mode", values: ["grid | auto", "grid: tự đặt pos {col,row}; auto: dagre xếp theo direction LR hoặc TB"] },
+    { label: "preset", values: ["classic | blueprint | editorial", "Chỉ đổi kiểu vẽ, không bao giờ đổi vị trí"] },
+    { label: "node.kind", values: ["client, service, compute, storage, queue, external, actor, concept", "Màu nhạt + icon mặc định"] },
+    { label: "node.icon", values: ["Tên trong catalog icon", "Đổi icon, giữ màu của kind"] },
+    { label: "node.group", values: ["id của group", "Vẽ khung bao quanh các node cùng nhóm"] },
+    { label: "edge.variant", values: ["default, data, control, emphasis, dashed", "Nét liền, đậm, đứt, nhấn mạnh"] },
+    { label: "edge.fromSide / toSide", values: ["top, right, bottom, left", "Ép cạnh ra/vào phía nào; bỏ trống để tự chọn"] },
+    { label: "edge.packet", values: ["true, false", "true: chỉ những cạnh này chuyển động; false: giữ cạnh này đứng yên. Bỏ trống: mọi cạnh dữ liệu"] },
+  ]}
+/>
+
+<Callout variant="tip" title="Giữ sơ đồ nhỏ">
+  Một sơ đồ trả lời một câu hỏi. Quá 12 node thì tách: tổng quan ở trên, chi tiết bằng `drilldown`.
+</Callout>
+
+## Chuyển động và tương tác
+
+Hai thứ này độc lập: sơ đồ có thể chuyển động mà không tương tác được, hoặc ngược lại.
+
+**Chuyển động.** Sơ đồ đứng một mình tự cho gói tin chạy trên mọi cạnh, trừ cạnh `control` và `dashed`. Muốn tập trung vào đường chính thì thêm `packet: true`; khi đó chỉ những cạnh này chạy. Người xem có nút tạm dừng tại chỗ và nút Tĩnh / Chuyển động để tắt hẳn.
+
+```ts
+edges: [{ from: "browser", to: "api", label: "request", packet: true }]
+```
+
+**Tương tác.** Chọn bằng `interaction` khi đặt sơ đồ vào trang:
+
+<Compare
+  columns={["full (mặc định)", "inspect", "none"]}
+  rows={[
+    { label: "Bấm khối để đọc giải thích, vào sơ đồ con", values: [true, true, false] },
+    { label: "Mở rộng toàn khung", values: [true, true, false] },
+    { label: "Kéo, thu phóng", values: [true, false, false] },
+    { label: "Dùng khi", values: ["Sơ đồ chính của bài", "Cần bố cục cố định", "Hình minh họa cạnh đoạn chữ"] },
+  ]}
+/>
+
+Cùng một sơ đồ, ở mức `inspect`:
+
+<Diagram id="cache-aside" interaction="inspect" />
+
+Và ở mức `none`, vẫn chuyển động:
+
+<Diagram id="cache-aside" interaction="none" />
+
+```mdx
+<Diagram id="cache-aside" interaction="inspect" />
+<Diagram id="cache-aside" interaction="none" />
+<Diagram id="cache-aside" interaction="none" mode="still" />
+<StepPlayer id="supermart-job" interaction="none" />
+```
+
+- `mode="still"` giữ sơ đồ đứng yên và `mode="live"` giữ nó luôn chạy; cả hai đều bỏ các nút điều khiển. Chỉ nên cố định `live` khi thật cần, vì người xem không dừng được nữa.
+- Trong `StepPlayer`, gói tin do từng bước quyết định (`state.packets`), còn `edge.packet` bị bỏ qua. Các nút chuyển bước luôn dùng được.
+- Máy đặt "giảm chuyển động" thì sơ đồ bắt đầu ở bản tĩnh; người xem vẫn tự bật được.
+
+## Trạng thái theo bước
+
+Sơ đồ nhận `state` để làm sáng, làm mờ, đánh dấu, hoặc cho gói tin chạy. Flow dùng cái này cho từng bước; xem [Flow từng bước](/vi/visuals/flow).
+
+```ts
+{
+  lit: ["driver", "driver->executor-1"],   // node, group hoặc cạnh ("from->to")
+  dim: "rest",                            // làm mờ mọi thứ còn lại
+  found: ["result"],                      // dấu tích xanh
+  hide: ["executor-2"],                   // chưa xuất hiện ở bước này
+  packets: ["driver->executor-1"],        // gói tin chạy trên cạnh
+  say: [{ target: "driver", text: "lập kế hoạch" }],
+}
+```
+
+## Trợ năng
+
+Mỗi sơ đồ có bản văn bản ẩn liệt kê node, giải thích và các cạnh cho trình đọc màn hình. Cuộn trang không bị sơ đồ bắt mất (zoom bằng cuộn chuột bị tắt); nút "Vừa khung" đưa sơ đồ về vị trí ban đầu.
+
+- **Bàn phím:** Tab để chọn khối, Enter hoặc phím cách để mở giải thích, Esc để đóng và quay lại khối đó.
+- **Điện thoại:** vuốt trên sơ đồ là cuộn trang. Muốn kéo và thu phóng, bấm nút mở rộng.

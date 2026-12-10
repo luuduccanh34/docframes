@@ -1,0 +1,53 @@
+---
+title: "Dữ liệu biến đổi ra sao?"
+description: "Theo chân 12 hóa đơn qua 3 stage, thấy từng dòng bị bỏ, bị chuyển chỗ và được gộp."
+section: spark
+order: 4
+topic: spark
+part: data-flow
+prerequisites: [spark/system-flow]
+related: [visuals/flow]
+---
+
+Câu hỏi: doanh thu quý 4 của từng sản phẩm, lấy 2 sản phẩm bán chạy nhất mỗi khu vực. Ở mỗi bước, bảng bên dưới lời giải thích cho thấy dòng nào đi vào và dòng nào đi ra. Trỏ vào một dòng kết quả để xem nó được tạo từ những dòng nào.
+
+<StepPlayer id="supermart-job" />
+
+Muốn thấy cả hệ thống chuyển động thay vì đọc bảng, hãy đi theo đúng 12 hóa đơn này trong cảnh 3D:
+
+<Journey id="supermart" />
+
+## Cả hành trình trên một màn hình
+
+Số lớn trên mỗi nút là số dòng còn lại sau bước đó: 12 → 10 → 10 → 10 → 5 → 4.
+
+<DataTrace id="supermart-job" />
+
+<Expandable title="Vì sao cộng tạm mà vẫn còn 10 dòng?" tag="partial aggregate">
+  Cộng tạm chỉ gộp những dòng cùng khóa `(region, product)` **trong cùng một task**. Với 12 hóa đơn, không task nào gặp hai dòng cùng khóa. Ở 3 tỷ hóa đơn với 5.000 khóa, mỗi task ghi ra nhiều nhất 5.000 dòng, nên cả Stage 1 chỉ đưa tối đa 12 triệu dòng qua shuffle.
+
+  <Claim level="illustration" source="spark/docs/03-core-flow.md 1.11" />
+</Expandable>
+
+## AQE tắt và bật
+
+<Compare
+  caption="Số task theo stage, cùng truy vấn SuperMart"
+  columns={["AQE tắt", "AQE bật"]}
+  highlight={1}
+  rows={[
+    { label: "Stage 1 (map)", values: ["3", "3"], note: "một task mỗi file" },
+    { label: "Stage 2 (reduce)", values: ["4", "1"], note: "gộp 4 partition nhỏ" },
+    { label: "Stage 3 (rank)", values: ["4", "1"] },
+    { label: "File shuffle Stage 1 ghi", values: ["giống nhau", "giống nhau"], note: "AQE chỉ đổi phía đọc" },
+  ]}
+/>
+
+<Claim level="measured" source="spark/docs/03-core-flow.md 1.10">Một lần chạy local với `shuffle.partitions = 4`, không phải benchmark.</Claim>
+
+<Quiz
+  question="Bật AQE thì điều gì thay đổi?"
+  options={["Stage 1 ghi ít file shuffle hơn", "Số reduce task đọc shuffle giảm", "Dữ liệu không còn phải shuffle"]}
+  answer={1}
+  explanation="AQE chỉ đổi số task phía đọc dựa trên kích thước thật của từng partition. File mà map task đã ghi giữ nguyên, và shuffle vẫn xảy ra."
+/>

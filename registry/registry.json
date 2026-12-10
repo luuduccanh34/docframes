@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "docframes",
+  "homepage": "https://github.com/luuduccanh34/docframes",
+  "note": "Copy-in pieces of a Docframes site. Source of truth is apps/docs; `pnpm registry:build` writes registry/r/*.json and syncs templates/learning-site.",
+  "items": [
+    {
+      "name": "learning-shell",
+      "type": "registry:block",
+      "title": "Learning site shell",
+      "description": "Header (search, vi/en, theme), sidebar with progress, mobile drawer, table of contents, page footer with related topics and pager.",
+      "dependencies": ["lucide-react"],
+      "files": [
+        { "path": "src/components/shell/header.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/sidebar.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/mobile-nav.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/search.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/toc.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/page-footer.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/topic-path.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/providers.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/theme.tsx", "type": "registry:component" },
+        { "path": "src/components/shell/shell.css", "type": "registry:style" }
+      ]
+    },
+    {
+      "name": "learning-pages",
+      "type": "registry:block",
+      "title": "Learning site routes and MDX wiring",
+      "description": "Locale layout, catch-all MDX page, content source, MDX component map, the Diagram/StepPlayer wrappers and the full-screen routes of 3D journeys and notebooks. Needs src/visuals/journeys.ts and src/visuals/notebooks.ts.",
+      "registryDependencies": ["learning-shell"],
+      "files": [
+        { "path": "src/app/[locale]/layout.tsx", "type": "registry:page" },
+        { "path": "src/app/[locale]/[[...slug]]/page.tsx", "type": "registry:page" },
+        { "path": "src/lib/site.ts", "type": "registry:lib" },
+        { "path": "src/components/mdx.tsx", "type": "registry:component" },
+        { "path": "src/app/[locale]/journey/[id]/page.tsx", "type": "registry:page" },
+        { "path": "src/components/journey.tsx", "type": "registry:component" },
+        { "path": "src/components/journey-card.tsx", "type": "registry:component" },
+        { "path": "src/app/[locale]/notebook/[id]/[[...path]]/page.tsx", "type": "registry:page" },
+        { "path": "src/components/notebook.tsx", "type": "registry:component" },
+        { "path": "src/components/notebook-card.tsx", "type": "registry:component" },
+        { "path": "src/components/visuals.tsx", "type": "registry:component" }
+      ]
+    },
+    {
+      "name": "flow-video",
+      "type": "registry:component",
+      "title": "Flow video (optional)",
+      "description": "The <FlowVideo> wrapper. Needs @docframes/video, which uses Remotion (own license). Register it in src/components/mdx-site.tsx. Not part of the starter site.",
+      "registryDependencies": ["learning-pages"],
+      "dependencies": ["@docframes/video"],
+      "meta": { "optional": true },
+      "files": [{ "path": "src/components/video.tsx", "type": "registry:component" }]
+    }
+  ]
+}

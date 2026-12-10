@@ -1,0 +1,48 @@
+---
+title: Phiên bản và thay đổi
+description: Mỗi phiên bản sửa vấn đề gì, ở bước nào của hệ thống.
+section: visuals
+order: 3
+prerequisites: [visuals/diagram]
+related: [spark/versions]
+---
+
+Changelog liệt kê tính năng. Người học cần biết điều khác: **trước đó vướng gì, ở bước nào, và thay đổi này gỡ ra sao**. File `*.changes.ts` bắt phải trả lời đủ ba câu đó cho mỗi thay đổi.
+
+<Versions id="spark-versions" />
+
+## Viết dữ liệu
+
+```ts
+export const sparkVersions = defineChanges({
+  schemaVersion: 1,
+  id: "spark-versions",
+  title: { vi: "Spark qua các phiên bản", en: "Spark across versions" },
+  diagram: "spark-pipeline",                      // sơ đồ để gắn thay đổi vào
+  releases: [
+    { version: "3.0", date: "2020-06-18" },       // cũ trước, mới sau; không có nguồn thì bỏ date
+    { version: "3.2", date: "2021-10-13" },
+  ],
+  changes: [
+    {
+      id: "aqe-coalesce",
+      title: { vi: "AQE gộp partition nhỏ", en: "AQE coalesces small partitions" },
+      type: "new",                                // new | improved | default | removed
+      problem: { vi: "Số task chốt trước khi chạy…", en: "…" },
+      solution: { vi: "Đo kích thước thật rồi gộp…", en: "…" },
+      milestones: [{ version: "3.0" }, { version: "3.2", type: "default" }],
+      affects: ["aqe", "reduce"],                 // node, nhóm hoặc cạnh sẽ sáng lên
+      claim: "measured",
+      sources: [{ label: "docs/03-core-flow.md 2.2 V1" }],
+    },
+  ],
+})
+```
+
+Đăng ký trong `src/visuals/index.ts` (`defineVisuals({ changes: [...] })`), rồi gọi `<Versions id="spark-versions" />`.
+
+## Chọn gì để đưa vào
+
+- Chỉ những thay đổi chạm tới ví dụ xuyên suốt của chủ đề. Phần còn lại để trong tài liệu.
+- Dùng một sơ đồ thô của cả đường đi, khoảng 8 đến 10 ô, để thay đổi nào cũng có chỗ đứng.
+- Một tính năng trưởng thành qua nhiều bản là **một** thay đổi với nhiều `milestones`, không phải nhiều mục rời.

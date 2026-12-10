@@ -1,0 +1,29 @@
+{
+  "name": "@docframes/prototype-notebook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway prototype of frame 2: a doc set as a 3D notebook, filled in for Spark.",
+  "scripts": {
+    "dev": "vite --port 4340 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@fontsource/be-vietnam-pro": "^5.2.0",
+    "@docframes/flow": "workspace:*",
+    "@docframes/i18n": "workspace:*",
+    "@docframes/journey": "workspace:*",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.180.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.0"
+  }
+}

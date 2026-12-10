@@ -1,0 +1,22 @@
+{
+  "name": "@docframes/prototype-journey",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway prototype of the Journey template: follow order 7 through a Spark job.",
+  "scripts": {
+    "dev": "vite --port 4320 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@fontsource/be-vietnam-pro": "^5.2.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.0"
+  }
+}

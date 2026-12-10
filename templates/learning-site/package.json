@@ -1,0 +1,44 @@
+{
+  "name": "@docframes/learning-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Starter for a knowledge-hub learning site built on Docframes. Create a copy with `docframes init <dir>`.",
+  "packageManager": "pnpm@10.18.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 4310",
+    "build": "next build",
+    "start": "next start --port 4310",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "validate": "docframes validate src/visuals",
+    "check": "docframes check"
+  },
+  "dependencies": {
+    "@docframes/cli": "workspace:*",
+    "@docframes/content": "workspace:*",
+    "@docframes/diagram": "workspace:*",
+    "@docframes/flow": "workspace:*",
+    "@docframes/i18n": "workspace:*",
+    "@docframes/icons": "workspace:*",
+    "@docframes/journey": "workspace:*",
+    "@docframes/learn": "workspace:*",
+    "@docframes/motion": "workspace:*",
+    "@docframes/notebook": "workspace:*",
+    "@docframes/tokens": "workspace:*",
+    "@docframes/ui": "workspace:*",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.12.1",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/mdx": "^2.0.13",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3"
+  }
+}

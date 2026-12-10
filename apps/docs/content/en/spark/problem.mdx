@@ -1,0 +1,50 @@
+---
+title: "Why does Spark exist?"
+description: "3 billion receipts, one question, and why a bigger machine is not the answer."
+section: spark
+order: 2
+topic: spark
+part: problem
+prerequisites: [spark/what]
+---
+
+## The real problem
+
+SuperMart has 1,000 stores. A year leaves about 3 billion receipts, roughly 300 GB, in thousands of files. The director asks: **what is the revenue per region this quarter, and what sells best in each?**
+
+The data is too big for one machine's memory and too much for one machine to read in time. A stronger machine only moves the limit a little. <Claim level="illustration" source="spark/docs/01-overview.md 2.1" />
+
+## The same problem in everyday life
+
+<Analogy
+  icon="receipt"
+  title="An accounting office and tens of thousands of boxes"
+  labels={{ real: "Accounting office", tech: "Spark" }}
+  mapping={[
+    { real: "Chief accountant: plans and hands out work", tech: "Driver" },
+    { real: "Clerks: a few boxes each", tech: "Executor" },
+    { real: "One box of receipts", tech: "Partition" },
+    { real: "Sorting slips into labeled boxes, then collecting", tech: "Shuffle" },
+    { real: "A log of who did which box", tech: "Lineage" },
+  ]}
+  breaks="real clerks remember their work. A Spark task is gone when it ends, and any machine can redo it."
+>
+  One person flipping through every receipt, looking up the region and adding to a ledger would need decades. Being better at it does not help. The work has to be split, and once it is split, there must be a correct way to bring it back together.
+</Analogy>
+
+## From difficulty to design
+
+Each part of Spark answers one difficulty of that office.
+
+<Compare
+  columns={["In the office", "In Spark"]}
+  rows={[
+    { label: "Too much for one reader", values: ["One box each, all at once", "One task per partition"] },
+    { label: "Moving paper between desks is slow", values: ["Subtotal at your own desk first", "Filter early, partial_sum before the shuffle"] },
+    { label: "Opening boxes nobody needs", values: ["Write the plan before opening any", "Lazy evaluation and Catalyst"] },
+    { label: "Someone leaves halfway", values: ["Hand out only that person's boxes again", "Re-run tasks from lineage"] },
+    { label: "The plan guessed the volume wrong", values: ["Look at the real pile, then re-split", "AQE"] },
+  ]}
+/>
+
+The next parts follow one small example: 12 receipts in 3 boxes. Small enough to see every row, yet it takes the same steps 3 billion receipts would.

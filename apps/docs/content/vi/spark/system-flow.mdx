@@ -1,0 +1,45 @@
+---
+title: "Các thành phần phối hợp ra sao?"
+description: "Ai lập kế hoạch, ai cấp máy, ai làm việc, và dữ liệu thật sự đi đường nào."
+section: spark
+order: 3
+topic: spark
+part: system-flow
+prerequisites: [spark/problem]
+related: [visuals/diagram]
+---
+
+## Toàn cảnh
+
+Spark có ba vai chính. Chú ý đường màu dữ liệu: nó đi thẳng từ kho tới executor, **không** qua driver. Bấm vào một ô để đọc vai trò; ô Driver mở ra được sơ đồ bên trong.
+
+<Diagram id="spark-architecture" />
+
+## Từng thành phần
+
+<Compare
+  columns={["Làm gì", "Không làm gì"]}
+  rows={[
+    { label: "Driver", values: ["Biến code thành plan, cắt stage, giao task, nhớ shuffle file nằm đâu", "Không đọc dữ liệu đầu vào"] },
+    { label: "Cluster manager", values: ["Cấp máy, khởi động executor", "Không biết gì về truy vấn"] },
+    { label: "Executor", values: ["Chạy task, giữ cache, ghi shuffle file ra đĩa của mình", "Không quyết định thứ tự công việc"] },
+    { label: "Storage", values: ["Giữ dữ liệu đầu vào và kết quả", "Không tính toán"] },
+  ]}
+/>
+
+## Thứ tự hợp tác
+
+<Steps>
+  <Step title="Client gửi câu hỏi">Code `filter`, `join`, `groupBy` chỉ mô tả ý định. Chưa có gì chạy.</Step>
+  <Step title="Driver lập plan">Gặp action như `show()`, driver tối ưu plan rồi cắt thành stage ở những chỗ cần shuffle.</Step>
+  <Step title="Cluster manager cấp người">Driver xin executor. Cấp xong, cluster manager không tham gia vào việc tính.</Step>
+  <Step title="Executor làm việc">Mỗi task xử lý một partition. Giữa hai stage, các executor trao đổi dữ liệu trực tiếp với nhau.</Step>
+  <Step title="Kết quả quay về">Kết quả nhỏ trả về driver, kết quả lớn được executor ghi thẳng ra kho.</Step>
+</Steps>
+
+<Quiz
+  question="Dữ liệu đầu vào 300 GB có đi qua driver không?"
+  options={["Có, driver đọc rồi chia cho executor", "Không, executor đọc thẳng từ kho", "Chỉ khi dùng YARN"]}
+  answer={1}
+  explanation="Driver chỉ gửi đi task, tức là chỉ dẫn đọc phần nào. Nếu dữ liệu phải qua driver thì một máy lại thành điểm nghẽn, đúng vấn đề Spark sinh ra để tránh."
+/>

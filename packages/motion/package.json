@@ -1,0 +1,41 @@
+{
+  "name": "@docframes/motion",
+  "version": "0.1.0",
+  "description": "Named, sanctioned motion presets for Docframes (Motion for React) + reduced-motion provider.",
+  "license": "MIT",
+  "homepage": "https://github.com/luuduccanh34/docframes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luuduccanh34/docframes.git",
+    "directory": "packages/motion"
+  },
+  "bugs": "https://github.com/luuduccanh34/docframes/issues",
+  "type": "module",
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/index.tsx",
+    "./catalog": "./src/catalog.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@docframes/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "motion": "^12.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "motion": "^12.12.1",
+    "react": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

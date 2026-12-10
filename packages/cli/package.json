@@ -1,0 +1,58 @@
+{
+  "name": "@docframes/cli",
+  "version": "0.1.0",
+  "description": "docframes CLI: validate diagrams/flows with repair hints, export JSON Schemas and catalogs, scaffold files.",
+  "license": "MIT",
+  "homepage": "https://github.com/luuduccanh34/docframes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luuduccanh34/docframes.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/luuduccanh34/docframes/issues",
+  "type": "module",
+  "files": [
+    "bin",
+    "src",
+    "ai",
+    "template",
+    "!**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "docframes": "./bin/docframes.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "node scripts/bundle.mjs",
+    "postpack": "node scripts/bundle.mjs --clean"
+  },
+  "dependencies": {
+    "@docframes/content": "workspace:*",
+    "@docframes/diagram": "workspace:*",
+    "@docframes/flow": "workspace:*",
+    "@docframes/i18n": "workspace:*",
+    "@docframes/icons": "workspace:*",
+    "@docframes/journey": "workspace:*",
+    "@docframes/motion": "workspace:*",
+    "@docframes/notebook": "workspace:*",
+    "@docframes/tokens": "workspace:*",
+    "tsx": "^4.19.4",
+    "zod": "^4.0.5"
+  },
+  "peerDependencies": {
+    "@docframes/video": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@docframes/video": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@docframes/video": "workspace:*",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

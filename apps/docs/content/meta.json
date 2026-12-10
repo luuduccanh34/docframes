@@ -1,0 +1,11 @@
+{
+  "title": "Docframes",
+  "sections": [
+    { "id": "start", "title": { "vi": "Bắt đầu", "en": "Start" } },
+    { "id": "design", "title": { "vi": "Thiết kế", "en": "Design" } },
+    { "id": "components", "title": { "vi": "Component", "en": "Components" } },
+    { "id": "visuals", "title": { "vi": "Diagram và flow", "en": "Diagrams and flows" } },
+    { "id": "spark", "title": { "vi": "Bài mẫu: Spark", "en": "Sample topic: Spark" } },
+    { "id": "ai", "title": { "vi": "Làm việc với AI", "en": "Working with AI" } }
+  ]
+}

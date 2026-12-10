@@ -1,0 +1,32 @@
+---
+title: "What has changed in Spark?"
+description: "From 3.0 to 4.3: which problem each version fixed, and at which step. And when to pick something else."
+section: spark
+order: 6
+topic: spark
+part: versions
+prerequisites: [spark/data-flow]
+---
+
+Pick a version and the diagram lights up where it changed things. Open an item to read the old problem and the fix. The list covers changes that touch the SuperMart query, not the whole changelog.
+
+<Versions id="spark-versions" />
+
+<Callout variant="warning" title="Before moving from 3.x to 4.0">
+  Reports that used to work because dirty data became NULL will now fail, since ANSI is on by default. Find the casts first, then fix the source data or use `try_cast`.
+</Callout>
+
+## Compared with similar tools
+
+<Compare
+  columns={["Spark", "Flink", "Trino", "DuckDB"]}
+  highlight={0}
+  rows={[
+    { label: "Best at", values: ["ETL and aggregation on big data", "Continuous streams, low latency", "Quick SQL questions across many sources", "Analysis on one machine"] },
+    { label: "Runs on many machines", values: [true, true, true, false] },
+    { label: "Streaming", values: ["in small batches", "event by event", false, false] },
+    { label: "Choose it when", values: ["data outgrows one machine and SQL, Python and ML share a place", "you must react within milliseconds", "a person is waiting at the screen", "the data fits on one machine"] },
+  ]}
+/>
+
+<Claim level="background" /> This table is general orientation, not a speed comparison.

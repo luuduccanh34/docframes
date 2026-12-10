@@ -1,0 +1,60 @@
+{
+  "name": "@docframes/diagram",
+  "version": "0.1.0",
+  "description": "Docframes diagram IR (zod schema + validator with repair hints) and a read-only React Flow renderer.",
+  "license": "MIT",
+  "homepage": "https://github.com/luuduccanh34/docframes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luuduccanh34/docframes.git",
+    "directory": "packages/diagram"
+  },
+  "bugs": "https://github.com/luuduccanh34/docframes/issues",
+  "type": "module",
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/index.tsx",
+    "./schema": "./src/schema.ts",
+    "./validate": "./src/validate.ts",
+    "./layout": "./src/layout.ts",
+    "./resolve": "./src/resolve.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^1.1.4",
+    "@docframes/i18n": "workspace:*",
+    "@docframes/icons": "workspace:*",
+    "@docframes/motion": "workspace:*",
+    "@docframes/tokens": "workspace:*",
+    "@docframes/ui": "workspace:*",
+    "@xyflow/react": "^12.6.4",
+    "zod": "^4.0.5"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=0.500.0",
+    "motion": "^12.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.12.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

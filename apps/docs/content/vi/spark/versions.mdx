@@ -1,0 +1,32 @@
+---
+title: "Spark đã thay đổi gì?"
+description: "Từ 3.0 đến 4.3: mỗi phiên bản sửa vấn đề nào, ở bước nào. Và khi nào nên chọn công cụ khác."
+section: spark
+order: 6
+topic: spark
+part: versions
+prerequisites: [spark/data-flow]
+---
+
+Chọn một phiên bản, sơ đồ sáng lên ở những bước nó thay đổi. Mở từng mục để đọc vấn đề cũ và cách giải quyết. Danh sách này chọn những thay đổi chạm tới truy vấn SuperMart, không phải toàn bộ changelog.
+
+<Versions id="spark-versions" />
+
+<Callout variant="warning" title="Trước khi nâng từ 3.x lên 4.0">
+  Những báo cáo từng chạy được nhờ dữ liệu bẩn bị đổi thành NULL sẽ báo lỗi, vì ANSI bật mặc định. Tìm các phép cast trước, sửa dữ liệu nguồn hoặc dùng `try_cast`.
+</Callout>
+
+## So với công cụ tương tự
+
+<Compare
+  columns={["Spark", "Flink", "Trino", "DuckDB"]}
+  highlight={0}
+  rows={[
+    { label: "Hợp nhất với", values: ["ETL và tổng hợp dữ liệu lớn", "Luồng liên tục, độ trễ thấp", "Truy vấn SQL hỏi nhanh trên nhiều nguồn", "Phân tích trên một máy"] },
+    { label: "Chạy trên nhiều máy", values: [true, true, true, false] },
+    { label: "Xử lý luồng", values: ["theo lô nhỏ", "theo từng sự kiện", false, false] },
+    { label: "Chọn khi", values: ["dữ liệu vượt quá một máy, cần SQL, Python và ML cùng chỗ", "phải phản ứng trong mili-giây", "người dùng chờ trước màn hình", "dữ liệu vừa trong một máy"] },
+  ]}
+/>
+
+<Claim level="background" /> Bảng này là định hướng chung, không phải kết quả so tốc độ.

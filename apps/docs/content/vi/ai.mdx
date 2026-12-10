@@ -1,0 +1,59 @@
+---
+title: Prompt AI dùng Docframes
+description: Những file AI cần đọc, quy trình viết sơ đồ và flow, và các prompt mẫu.
+section: ai
+order: 1
+related: [getting-started, visuals/flow]
+---
+
+## AI cần đọc gì
+
+Thư mục `ai/` của framework là "hướng dẫn sử dụng" cho AI, và đi kèm gói `@docframes/cli`. Chạy `pnpm docframes guide` trong site để in ra đường dẫn của nó. Site tạo bằng `docframes init` có sẵn `AGENTS.md` và `CLAUDE.md` dặn AI làm việc này.
+
+<Compare
+  columns={["File", "Dùng để"]}
+  rows={[
+    { label: "AGENTS.md", values: ["Nguyên tắc", "Thiết kế, danh sách cấm, cây quyết định chọn component, quy ước nội dung"] },
+    { label: "SKILL.md", values: ["Quy trình", "Viết diagram và flow, validate, sửa theo gợi ý, tối đa hai vòng"] },
+    { label: "json-schema/*.json", values: ["Schema", "Diagram, Flow và Changes, sinh từ zod nên luôn khớp code"] },
+    { label: "catalog/*.json", values: ["Danh mục", "Icon, motion, component dùng được trong MDX"] },
+    { label: "recipes/*.md", values: ["Prompt mẫu", "Các việc hay làm, viết sẵn"] },
+  ]}
+/>
+
+## Làm cả một công nghệ mới
+
+Dùng `recipes/topic.md`. AI tạo khung bằng `docframes new topic`, điền [sáu phần](/vi/topic), và chạy `docframes check` cho tới khi sạch.
+
+```text
+Dùng Docframes: chạy `pnpm docframes guide` trong ./site để biết thư mục hướng dẫn,
+rồi đọc AGENTS.md, SKILL.md và recipes/topic.md ở đó trước.
+Trong ./site, tạo chủ đề "kafka" về Apache Kafka. Nguồn duy nhất là thư mục docs/.
+Trước khi viết, đề xuất một ví dụ xuyên suốt (8-15 dòng dữ liệu) cho tôi duyệt.
+Thiếu số liệu thì hỏi tôi, không tự điền. Chạy docframes check tới khi không còn lỗi và cảnh báo.
+```
+
+## Quy trình viết sơ đồ
+
+<Steps>
+  <Step title="Đọc nguồn">AI đọc đúng mục tài liệu (vd. `docs/03-core-flow.md` mục 1.7), không bịa số.</Step>
+  <Step title="Viết dữ liệu">Tạo `*.diagram.ts` và `*.flow.ts` theo schema, đăng ký trong `src/visuals/index.ts`.</Step>
+  <Step title="Validate">Chạy `docframes validate`. Mỗi lỗi có gợi ý sửa, kể cả "ý bạn là ...".</Step>
+  <Step title="Sửa">Sửa theo gợi ý, validate lại. Hai vòng vẫn lỗi thì dừng và hỏi người.</Step>
+  <Step title="Xem trên trình duyệt">Kiểm tra sáng/tối, điện thoại, không lỗi console.</Step>
+</Steps>
+
+## Prompt mẫu
+
+```text
+Dùng Docframes: chạy `pnpm docframes guide` để biết thư mục hướng dẫn, đọc AGENTS.md và SKILL.md ở đó trước.
+Từ docs/03-core-flow.md mục 1.7, tạo flow "shuffle-write" trên diagram "spark-architecture":
+problem → mechanics (2 bước) → result → recap. Mỗi bước mechanics có một analogy đời thường
+(icon trong catalog life). Số liệu lấy đúng từ tài liệu, gắn claim "measured".
+Chạy docframes validate đến khi sạch.
+```
+
+```text
+Thêm bảng so sánh Spark 3.5 và 4.0 cho phần shuffle vào content/vi/versions.mdx bằng <Compare>.
+Chỉ dùng các dòng có trong docs/05-versions; dòng nào theo release notes thì gắn <Claim level="release-notes">.
+```

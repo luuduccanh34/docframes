@@ -1,0 +1,46 @@
+{
+  "name": "@docframes/docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Docframes documentation, component catalog and reference implementation of a learning site.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 4300",
+    "build": "next build",
+    "start": "next start --port 4300",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "validate": "docframes validate src/visuals",
+    "check": "docframes check",
+    "video": "docframes render",
+    "studio": "docframes studio"
+  },
+  "dependencies": {
+    "@docframes/cli": "workspace:*",
+    "@docframes/content": "workspace:*",
+    "@docframes/diagram": "workspace:*",
+    "@docframes/flow": "workspace:*",
+    "@docframes/i18n": "workspace:*",
+    "@docframes/icons": "workspace:*",
+    "@docframes/journey": "workspace:*",
+    "@docframes/learn": "workspace:*",
+    "@docframes/motion": "workspace:*",
+    "@docframes/notebook": "workspace:*",
+    "@docframes/tokens": "workspace:*",
+    "@docframes/ui": "workspace:*",
+    "@docframes/video": "workspace:*",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.12.1",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/mdx": "^2.0.13",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3"
+  }
+}

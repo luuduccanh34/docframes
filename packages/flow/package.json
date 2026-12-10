@@ -1,0 +1,63 @@
+{
+  "name": "@docframes/flow",
+  "version": "0.1.0",
+  "description": "Docframes lesson flows: step schema (declarative diagram state per step) and the StepPlayer.",
+  "license": "MIT",
+  "homepage": "https://github.com/luuduccanh34/docframes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luuduccanh34/docframes.git",
+    "directory": "packages/flow"
+  },
+  "bugs": "https://github.com/luuduccanh34/docframes/issues",
+  "type": "module",
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.tsx",
+    "./schema": "./src/schema.ts",
+    "./changes": "./src/changes.ts",
+    "./data": "./src/data.ts",
+    "./source": "./src/source.ts",
+    "./rich-text": "./src/RichText.tsx",
+    "./evidence": "./src/evidence.ts",
+    "./validate": "./src/validate.ts",
+    "./progress": "./src/progress.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@docframes/diagram": "workspace:*",
+    "@docframes/i18n": "workspace:*",
+    "@docframes/icons": "workspace:*",
+    "@docframes/motion": "workspace:*",
+    "@docframes/tokens": "workspace:*",
+    "@docframes/ui": "workspace:*",
+    "zod": "^4.0.5"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=0.500.0",
+    "motion": "^12.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.12.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

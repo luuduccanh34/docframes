@@ -1,0 +1,122 @@
+---
+title: Component học tập
+description: Những khối dựng bài viết. Mỗi khối có một việc rõ ràng; dùng đúng việc của nó.
+section: components
+order: 1
+related: [design/principles]
+---
+
+## Callout
+
+Lời nhắc bên lề. Tối đa một hai cái mỗi mục, nếu không người đọc sẽ bỏ qua tất cả.
+
+<Callout title="Ghi chú">Bốn biến thể: `note`, `tip`, `warning`, `pitfall`.</Callout>
+
+<Callout variant="pitfall" title="Dễ nhầm">
+  "Số dòng qua Exchange" bằng tổng số khóa mỗi task gặp, không phụ thuộc số hóa đơn.
+</Callout>
+
+```mdx
+<Callout variant="pitfall" title="Dễ nhầm">…</Callout>
+```
+
+## Analogy
+
+Ví dụ đời thường cho một khái niệm. Bảng ánh xạ giúp thấy rõ cái gì tương ứng cái gì. Luôn điền `breaks`: chỗ ví dụ không còn đúng.
+
+<Analogy
+  icon="mailbox"
+  title="Shuffle giống bưu cục phân thư"
+  labels={{ real: "Bưu cục", tech: "Spark" }}
+  mapping={[
+    { real: "Lá thư", tech: "Một dòng dữ liệu" },
+    { real: "Mã bưu chính", tech: "hash(key) % số partition" },
+    { real: "Ngăn phân loại", tech: "Một đoạn trong file .data" },
+    { real: "Người đưa thư lấy một ngăn", tech: "Reduce task fetch đoạn của mình" },
+  ]}
+  breaks="bưu cục phân thư một lần ở một nơi, còn Spark thì mỗi map task tự phân phần của mình, ghi ra đĩa của executor đó."
+/>
+
+## Glance
+
+Thẻ mở đầu của một chủ đề: bốn câu trả lời người mới cần trước mọi chi tiết. `notFor` là bắt buộc, để trang không thành quảng cáo.
+
+<Glance
+  is="Một engine tính toán phân tán."
+  does="Nhận truy vấn và dữ liệu trong kho, trả ra bảng kết quả."
+  where="Giữa kho dữ liệu và báo cáo."
+  notFor="Dữ liệu vừa một máy hoặc giao dịch từng dòng."
+/>
+
+## Compare
+
+Bảng so sánh. `true`/`false` thành dấu tích/dấu chéo, `null` là "không áp dụng". `highlight` nhấn một cột.
+
+<Compare
+  caption="Hai cách join trong Spark"
+  columns={["Broadcast hash join", "Sort merge join"]}
+  highlight={0}
+  rows={[
+    { label: "Cần shuffle bảng lớn", values: [false, true] },
+    { label: "Bảng nhỏ phải vừa bộ nhớ", values: [true, false] },
+    { label: "Ngưỡng mặc định", values: ["10 MB", null], note: "spark.sql.autoBroadcastJoinThreshold" },
+  ]}
+/>
+
+## Expandable
+
+Chi tiết sâu mở tại chỗ, luồng chính vẫn gọn.
+
+<Expandable title="File .index chứa gì?" tag="internals">
+  Một dãy offset kiểu long. Đoạn của reduce partition `i` nằm từ `offset[i]` đến `offset[i+1]` trong file `.data`. Reduce task đọc `.index` trước để biết đọc từ đâu.
+</Expandable>
+
+## Thuật ngữ
+
+Gạch chân chấm, rê chuột hoặc focus để xem định nghĩa: mỗi <Term def="Một lát dữ liệu mà một task xử lý.">partition</Term> sinh ra một task.
+
+## Claim
+
+Gắn nhãn cho mức tin cậy của một khẳng định kỹ thuật, kế thừa quy ước của repo spark. `measured` và `release-notes` cần `source`, thêm `href` nếu là trang web; `docframes check` nhắc khi thiếu.
+
+- <Claim level="measured" source="spark/docs/03-core-flow.md S1.d">Exchange #1 có 648 byte.</Claim>
+- <Claim level="release-notes" source="Release notes 4.0.0" href="https://spark.apache.org/releases/spark-release-4-0-0.html">Spark 4.0 bật ANSI mode mặc định.</Claim>
+- <Claim level="illustration">3 tỷ hóa đơn cho khoảng 2.400 task.</Claim>
+- <Claim level="background">Transformation là lười.</Claim>
+
+## Steps
+
+Chuỗi bước tĩnh, cho phần văn không cần sơ đồ.
+
+<Steps>
+  <Step title="Action được gọi">Driver nhận plan.</Step>
+  <Step title="Cắt stage">DAGScheduler tìm các Exchange.</Step>
+  <Step title="Giao task">TaskScheduler đặt task vào slot trống.</Step>
+</Steps>
+
+## Code
+
+Khối code fence trong MDX tự có tô màu (Shiki, chạy lúc render trên server), số dòng và nút sao chép. Cần nhấn dòng thì dùng `<CodeBlock>`:
+
+<CodeBlock
+  lang="python"
+  title="aggregate.py"
+  highlight={[2, 3]}
+  code={`revenue = (joined
+    .groupBy("region", "product_id")
+    .agg(sum("amount").alias("revenue")))
+revenue.explain()`}
+/>
+
+## Câu hỏi kiểm tra
+
+<Quiz
+  question="Vì sao Task 2.2 trong ví dụ SuperMart không có dòng nào?"
+  options={[
+    "Executor của nó bị lỗi",
+    "Không khóa nào băm vào partition 2",
+    "AQE đã bỏ task đó",
+  ]}
+  answer={1}
+  explanation="Reduce partition được chọn bằng hash(key) % 4. Với 5 khóa của SuperMart, không khóa nào rơi vào partition 2. Task vẫn chạy, chỉ là rỗng."
+/>

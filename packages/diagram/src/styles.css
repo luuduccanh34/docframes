@@ -1,0 +1,483 @@
+/* Docframes diagram styles. Import once, after @docframes/tokens/theme.css. */
+@import "@xyflow/react/dist/base.css";
+
+.docframes-diagram {
+  margin: 1.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.docframes-diagram__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.docframes-diagram__crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--foreground);
+  font-weight: 500;
+}
+.docframes-diagram__crumbs button {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.docframes-diagram__crumbs button:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docframes-diagram__crumbs svg {
+  color: var(--subtle-foreground);
+}
+.docframes-diagram__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.docframes-segment {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+.docframes-segment button {
+  padding: 0.15rem 0.6rem;
+  border-radius: calc(var(--radius-md) - 2px);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.docframes-segment button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+}
+
+.docframes-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--muted-foreground);
+}
+.docframes-icon-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.docframes-icon-btn:hover {
+  background: var(--surface-sunken);
+  color: var(--foreground);
+}
+
+.docframes-diagram__canvas {
+  position: relative;
+  max-height: 70vh;
+  background: var(--canvas);
+}
+
+/* expanded: the same figure, pinned over the page */
+.docframes-diagram[data-expanded] {
+  position: fixed;
+  inset: 1rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  box-shadow: var(--shadow-raised);
+}
+.docframes-diagram[data-expanded] .docframes-diagram__canvas {
+  flex: 1;
+  max-height: none;
+}
+.docframes-diagram__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklch, var(--foreground) 30%, transparent);
+}
+.docframes-diagram[data-expanded] > :not(.docframes-diagram__backdrop) {
+  position: relative;
+  background-color: inherit;
+}
+
+/* ---------- React Flow chrome ---------- */
+.docframes-diagram .react-flow {
+  --xy-background-color: var(--canvas);
+  --xy-attribution-background-color: transparent;
+}
+.docframes-diagram .react-flow__attribution a {
+  color: var(--subtle-foreground);
+  font-size: 9px;
+}
+.docframes-diagram .react-flow__handle {
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  pointer-events: none;
+}
+.docframes-diagram .react-flow__node {
+  cursor: default;
+}
+/* React Flow blocks touch scrolling on its pane. Only keep that while the diagram can really be panned. */
+.docframes-diagram:not([data-pan]) .react-flow__pane {
+  touch-action: auto;
+}
+.docframes-diagram__canvas:focus,
+.docframes-explain:focus {
+  outline: none;
+}
+
+/* ---------- nodes ---------- */
+.docframes-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--kind-ink) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--kind-tint);
+  color: var(--foreground);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    filter var(--duration-base) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.docframes-node[data-interactive] {
+  cursor: pointer;
+}
+.docframes-node[data-interactive]:hover {
+  border-color: var(--kind-ink);
+}
+.docframes-node[data-emphasis] {
+  border-width: 2px;
+  border-color: var(--kind-ink);
+}
+.docframes-node[data-selected] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--kind-ink);
+}
+.docframes-node[data-status="lit"] {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 1px var(--accent-strong);
+}
+.docframes-node[data-status="found"] {
+  border-color: var(--success);
+}
+.docframes-node[data-status="dim"] {
+  opacity: 0.32;
+  filter: saturate(0.4);
+}
+
+.docframes-node__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--kind-ink);
+}
+.docframes-node__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.docframes-node__label {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.docframes-node__sublabel {
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.docframes-node__found {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--success);
+  color: var(--surface);
+}
+/* highlight-pulse (M06): one pulse, never loops */
+.docframes-node__pulse {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--accent-strong);
+  pointer-events: none;
+  animation: docframes-pulse 600ms var(--ease-standard) 1 both;
+}
+@keyframes docframes-pulse {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+/* callout-pop (M12) */
+.docframes-say {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  padding: 0.35rem 0.6rem;
+  transform: translateX(-50%);
+  border-radius: var(--radius-sm);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  animation: docframes-pop var(--duration-fast) var(--ease-standard) both;
+}
+.docframes-say::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-top-color: var(--foreground);
+  transform: translateX(-50%);
+}
+@keyframes docframes-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.96);
+  }
+}
+
+/* ---------- groups ---------- */
+.docframes-group {
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--surface) 55%, transparent);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.docframes-group[data-variant="stage"] {
+  border-style: solid;
+  border-color: var(--border);
+  background: transparent;
+}
+.docframes-group[data-status="lit"] {
+  border-color: var(--accent-strong);
+}
+.docframes-group[data-status="dim"] {
+  opacity: 0.4;
+}
+.docframes-group__label {
+  display: block;
+  padding: 0.35rem 0.6rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* ---------- edges ---------- */
+.docframes-edge__path {
+  stroke: var(--edge) !important;
+  stroke-width: 1.25px !important;
+  transition:
+    stroke var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+.docframes-edge[data-variant="data"] .docframes-edge__path {
+  stroke-width: 1.6px !important;
+}
+.docframes-edge[data-variant="control"] .docframes-edge__path {
+  stroke-dasharray: 4 3;
+}
+.docframes-edge[data-variant="dashed"] .docframes-edge__path {
+  stroke-dasharray: 6 5;
+  stroke: var(--subtle-foreground) !important;
+}
+.docframes-edge[data-variant="emphasis"] .docframes-edge__path {
+  stroke: var(--foreground) !important;
+  stroke-width: 2px !important;
+}
+.docframes-edge[data-active] .docframes-edge__path {
+  stroke: var(--edge-active) !important;
+  stroke-width: 2px !important;
+}
+.docframes-edge[data-status="dim"] {
+  opacity: 0.28;
+}
+.docframes-marker--idle {
+  fill: var(--edge);
+}
+.docframes-marker--active {
+  fill: var(--edge-active);
+}
+.docframes-packet {
+  fill: var(--packet);
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+}
+.docframes-edge__label {
+  position: absolute;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.docframes-edge__label[data-active] {
+  border-color: var(--accent-strong);
+  color: var(--accent-soft-foreground);
+}
+.docframes-edge__label[data-status="dim"] {
+  opacity: 0.35;
+}
+
+/* ---------- presets (never change geometry) ---------- */
+.docframes-diagram[data-preset="blueprint"] .docframes-node {
+  background: var(--surface);
+  border-style: solid;
+}
+.docframes-diagram[data-preset="blueprint"] .docframes-node__icon {
+  background: var(--kind-tint);
+}
+.docframes-diagram[data-preset="editorial"] .docframes-node {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+.docframes-diagram[data-preset="editorial"] .docframes-node__icon {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+/* ---------- explanation panel ---------- */
+.docframes-explain {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 20;
+  width: min(300px, calc(100% - 1.5rem));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+@media (max-width: 640px) {
+  .docframes-explain {
+    top: auto;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    width: auto;
+  }
+}
+.docframes-explain__inner {
+  padding: 0.75rem 0.875rem 0.875rem;
+}
+.docframes-explain__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.docframes-explain__icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+.docframes-explain__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.docframes-explain__sub {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.docframes-explain__body {
+  margin-top: 0.5rem;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.docframes-explain__drill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.625rem;
+  color: var(--accent-soft-foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.docframes-explain__drill:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- legend ---------- */
+.docframes-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0.875rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-xs);
+}
+.docframes-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.docframes-legend__item span {
+  color: var(--muted-foreground);
+}

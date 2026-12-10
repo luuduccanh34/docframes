@@ -1,0 +1,50 @@
+---
+title: "Vì sao Spark ra đời?"
+description: "3 tỷ hóa đơn, một câu hỏi, và vì sao một máy mạnh hơn không giải được."
+section: spark
+order: 2
+topic: spark
+part: problem
+prerequisites: [spark/what]
+---
+
+## Bài toán thật
+
+SuperMart có 1.000 cửa hàng. Sau một năm có khoảng 3 tỷ hóa đơn, khoảng 300 GB, nằm trong hàng nghìn file. Giám đốc hỏi: **doanh thu từng khu vực trong quý này, và món nào bán chạy nhất mỗi khu vực?**
+
+Dữ liệu quá lớn để một máy chứa trong bộ nhớ và quá nhiều để một máy đọc kịp. Mua máy mạnh hơn chỉ dời giới hạn đi một đoạn. <Claim level="illustration" source="spark/docs/01-overview.md 2.1" />
+
+## Cùng bài toán ngoài đời
+
+<Analogy
+  icon="receipt"
+  title="Phòng kế toán và hàng chục nghìn thùng hóa đơn"
+  labels={{ real: "Phòng kế toán", tech: "Spark" }}
+  mapping={[
+    { real: "Kế toán trưởng: lập kế hoạch, giao việc", tech: "Driver" },
+    { real: "Nhân viên: mỗi người vài thùng", tech: "Executor" },
+    { real: "Một thùng hóa đơn", tech: "Partition" },
+    { real: "Chia giấy vào hộp dán nhãn rồi gom lại", tech: "Shuffle" },
+    { real: "Sổ ghi ai làm thùng nào", tech: "Lineage" },
+  ]}
+  breaks="nhân viên thật nhớ việc mình làm. Task của Spark chạy xong là hết, máy nào cũng làm lại được."
+>
+  Một người lật từng hóa đơn, tra khu vực rồi cộng vào sổ sẽ mất hàng chục năm. Người đó giỏi hơn cũng không đủ. Phải chia việc cho nhiều người, và khi đã chia thì phải có cách gom lại cho đúng.
+</Analogy>
+
+## Từ khó khăn tới thiết kế
+
+Mỗi phần của Spark trả lời một khó khăn của phòng kế toán đó.
+
+<Compare
+  columns={["Cách giải quyết ngoài đời", "Trong Spark"]}
+  rows={[
+    { label: "Một người đọc không xuể", values: ["Mỗi người một thùng, làm cùng lúc", "Một task cho mỗi partition"] },
+    { label: "Chuyển giấy giữa các bàn tốn công", values: ["Cộng tạm ở bàn mình trước", "Lọc sớm, partial_sum trước shuffle"] },
+    { label: "Mở nhầm thùng không cần", values: ["Viết kế hoạch trước khi mở thùng", "Lazy evaluation và Catalyst"] },
+    { label: "Một người nghỉ giữa chừng", values: ["Giao lại đúng thùng của người đó", "Chạy lại task theo lineage"] },
+    { label: "Kế hoạch đoán sai khối lượng", values: ["Nhìn chồng giấy thật rồi chia lại", "AQE"] },
+  ]}
+/>
+
+Các phần sau theo cùng một ví dụ nhỏ: 12 hóa đơn trong 3 thùng. Nhỏ để thấy được từng dòng, nhưng đi qua đúng những bước mà 3 tỷ hóa đơn phải đi.

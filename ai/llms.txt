@@ -1,0 +1,32 @@
+# Docframes
+
+> Document design frames that AI agents can fill: 3D notebooks, scroll journeys, step-by-step flows and diagrams for technical docs. Next.js + TypeScript + Tailwind v4 + shadcn/ui + Lucide + Motion + React Flow + Remotion. Content is bilingual MDX; diagrams and step-by-step flows are typed data files validated with repair hints.
+
+## Read first
+- [AGENTS.md](AGENTS.md): design rules, ban list, component decision order, content and code rules
+- [SKILL.md](SKILL.md): workflow for writing diagrams and flows, validation loop, checklist
+
+## Schemas
+- [json-schema/diagram.schema.json](json-schema/diagram.schema.json): Diagram IR v1
+- [json-schema/flow.schema.json](json-schema/flow.schema.json): Flow (lesson) v1, with data rows per step and an everyday view
+- [json-schema/changes.schema.json](json-schema/changes.schema.json): Changes v1: releases and which problem each one solved
+- [json-schema/notebook.schema.json](json-schema/notebook.schema.json): Notebook v1: the opening of a doc set as a 3D book
+- [json-schema/journey.schema.json](json-schema/journey.schema.json): Journey v1: a data flow as a 3D scroll story
+
+## Catalogs
+- [catalog/components.json](catalog/components.json): MDX components and usage
+- [catalog/icons.json](catalog/icons.json): icon names (tech, life), node-kind defaults
+- [catalog/motions.json](catalog/motions.json): the only allowed motions, with numbers
+
+## Recipes
+- [recipes/topic.md](recipes/topic.md): teach one technology in six parts. Start here for a new subject
+- [recipes/notebook.md](recipes/notebook.md): open a doc set with a 3D notebook (khung số 2). The standard first page
+- [recipes/journey.md](recipes/journey.md): a data flow as a 3D scroll journey (khung flow số 1). The standard for data flows
+- [frames/flow-1/SPEC.md](frames/flow-1/SPEC.md): what each shape and motion means, the truth rules, the 20 questions
+- [recipes/architecture-overview.md](recipes/architecture-overview.md)
+- [recipes/docs-section-to-flow.md](recipes/docs-section-to-flow.md)
+- [recipes/flow-to-video.md](recipes/flow-to-video.md)
+- [recipes/new-learning-repo.md](recipes/new-learning-repo.md)
+
+## Reference implementation
+- apps/docs: this framework's own docs site, including a complete Spark topic (src/visuals/spark, content/*/spark/*.mdx)

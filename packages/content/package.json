@@ -1,0 +1,48 @@
+{
+  "name": "@docframes/content",
+  "version": "0.1.0",
+  "description": "Server-side content pipeline for Docframes sites: bilingual MDX pages, frontmatter, nav, TOC, related topics, search index.",
+  "license": "MIT",
+  "homepage": "https://github.com/luuduccanh34/docframes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luuduccanh34/docframes.git",
+    "directory": "packages/content"
+  },
+  "bugs": "https://github.com/luuduccanh34/docframes/issues",
+  "type": "module",
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./page": "./src/page.ts",
+    "./check": "./src/check.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@docframes/i18n": "workspace:*",
+    "@mdx-js/mdx": "^3.1.0",
+    "@types/mdx": "^2.0.13",
+    "github-slugger": "^2.0.0",
+    "gray-matter": "^4.0.3",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.0.5"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "react": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

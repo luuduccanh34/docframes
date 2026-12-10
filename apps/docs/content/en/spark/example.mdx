@@ -1,0 +1,29 @@
+---
+title: "The same story in an accounting office"
+description: "The same 12 receipts and the same steps, with people and boxes instead of components."
+section: spark
+order: 5
+topic: spark
+part: example
+prerequisites: [spark/data-flow]
+---
+
+This is the flow from the previous part. The technical name is the small line in each box. Press **Technical** to switch back and forth without leaving the step.
+
+<StepPlayer id="supermart-job" view="everyday" />
+
+## When the office has 3 billion receipts
+
+The steps stay the same. What changes is how many people there are and where things get stuck.
+
+<Compare
+  columns={["12 receipts (measured in the lab)", "3 billion receipts (estimate)"]}
+  rows={[
+    { label: "Boxes, that is, Stage 1 tasks", values: ["3", "about 2,400"] },
+    { label: "Rows that change desks", values: ["10", "at most 12 million"] },
+    { label: "Labeled boxes", values: ["4", "200 (the default)"] },
+    { label: "Bottleneck", values: ["none", "opening boxes (reading files)"] },
+  ]}
+/>
+
+<Claim level="illustration" source="spark/docs/03-core-flow.md 1.11">The 3 billion column is arithmetic from 300 GB, 128 MB per partition and 5,000 keys, not a measurement.</Claim>

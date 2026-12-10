@@ -1,0 +1,35 @@
+{
+  "name": "docframes",
+  "private": true,
+  "license": "MIT",
+  "description": "Document design frames that AI can fill",
+  "packageManager": "pnpm@10.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "corepack pnpm --filter @docframes/docs dev",
+    "build": "corepack pnpm -r run build",
+    "typecheck": "corepack pnpm -r run typecheck",
+    "test": "vitest run",
+    "lint": "turbo run lint",
+    "validate": "node packages/cli/bin/docframes.mjs validate",
+    "schema": "node packages/cli/bin/docframes.mjs schema --out ai/json-schema",
+    "registry:build": "node registry/build.mjs",
+    "format": "prettier --write .",
+    "catalog": "node packages/cli/bin/docframes.mjs catalog --out ai/catalog",
+    "docframes": "node packages/cli/bin/docframes.mjs",
+    "release:version": "node release/version.mjs",
+    "release:try": "node release/try.mjs",
+    "registry:check": "node registry/build.mjs --check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "prettier": "^3.5.3",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "tsx": "^4.19.4",
+    "turbo": "^2.5.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

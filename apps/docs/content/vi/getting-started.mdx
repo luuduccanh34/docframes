@@ -1,0 +1,97 @@
+---
+title: Dùng Docframes trong một repo
+description: Năm bước để một repo học tập (vd. spark) có site với sơ đồ, flow và tìm kiếm.
+section: start
+order: 2
+related: [topic, visuals/diagram, ai]
+---
+
+## 1. Tạo site từ template
+
+Chạy trong repo của bạn. Lệnh này tạo một app Next.js đã nối sẵn mọi thứ trong thư mục `site`:
+
+```bash
+pnpm dlx @docframes/cli init site
+cd site && pnpm install && pnpm dev
+```
+
+Cần Node 22 trở lên và pnpm. Khi có bản mới, chạy `pnpm update "@docframes/*"`.
+
+<Expandable title="Làm việc cạnh bản clone của framework">
+  Nếu bạn sửa cả framework lẫn site, hãy gọi CLI từ bản clone: `node docframes/packages/cli/bin/docframes.mjs init spark/site`. Các package sẽ trỏ về bản clone bằng `link:`, sửa framework là site thấy ngay.
+</Expandable>
+
+## 2. Style và shell
+
+`src/app/globals.css` chỉ có vài dòng import. Màu, chữ, khoảng cách đều đến từ `@docframes/tokens`. Dòng `@source` cho Tailwind quét class trong các package Docframes; `docframes init` đã điền đường dẫn đúng.
+
+```css
+@import "tailwindcss";
+@import "@docframes/tokens/theme.css";
+@import "@docframes/diagram/styles.css";
+@import "@docframes/flow/styles.css";
+@import "@docframes/learn/styles.css";
+@source "../../node_modules/@docframes";
+```
+
+Shell (header, sidebar, mục lục, tìm kiếm) nằm trong `src/components/shell` và thuộc về site: sửa thoải mái. Muốn lấy bản mới từ framework, cài lại item registry `learning-shell` (`registry/r/learning-shell.json`) bằng `npx shadcn add <đường dẫn tới file json>`. Component riêng của site để trong `src/components/mdx-site.tsx`.
+
+## 3. Viết nội dung
+
+```text
+content/
+  meta.json            thứ tự và tên các mục
+  vi/index.mdx         trang chủ
+  vi/core-flow.mdx     một bài
+  en/core-flow.mdx     bản tiếng Anh (thiếu thì tự dùng bản tiếng Việt)
+```
+
+Frontmatter quyết định bài nằm ở mục nào, thứ tự, bài nên học trước và bài liên quan:
+
+```yaml
+---
+title: Shuffle hoạt động thế nào
+description: Một câu tóm tắt, hiện dưới tiêu đề và trong tìm kiếm.
+section: core
+order: 3
+prerequisites: [core-flow]
+related: [aqe]
+---
+```
+
+## 4. Thêm sơ đồ và flow
+
+Tạo file bằng CLI, rồi đăng ký trong `src/visuals/index.ts`:
+
+```bash
+pnpm docframes new diagram spark-architecture src/visuals
+pnpm docframes new flow shuffle-write spark-architecture src/visuals
+```
+
+Trong MDX, gọi theo id:
+
+```mdx
+<Diagram id="spark-architecture" />
+<StepPlayer id="shuffle-write" />
+```
+
+Muốn dạy trọn một công nghệ, tạo cả khung sáu phần bằng `pnpm docframes new topic <id>`; xem [một chủ đề, sáu phần](/vi/topic).
+
+## 5. Kiểm tra
+
+```bash
+pnpm docframes validate src/visuals   # sơ đồ, flow, phiên bản
+pnpm docframes check                  # cả các trang: link, chủ đề thiếu phần, TODO
+```
+
+Mỗi lỗi có đường dẫn, mô tả và gợi ý sửa. Ví dụ khi gõ sai tên node:
+
+```text
+✗ flow "shuffle-write"
+  steps[2].state.lit[0]: "executr-1" is not a node, group or edge in diagram "spark-architecture".
+    hint: Did you mean "executor-1"? Valid: client, driver, ...
+```
+
+<Callout variant="note">
+  Site cũng tự kiểm tra lúc khởi động (`defineVisuals`), nên lỗi không lọt được vào trình duyệt.
+</Callout>

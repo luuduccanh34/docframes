@@ -1,0 +1,138 @@
+{
+  "note": "Components available in Docframes MDX pages (registered in the site's src/components/mdx.tsx). Prefer these over new components.",
+  "components": [
+    {
+      "name": "Diagram",
+      "package": "@docframes/diagram (via site wrapper)",
+      "use": "Show structure: who talks to whom. Click a node for its explanation; drilldown into child diagrams.",
+      "mdx": "<Diagram id=\"spark-architecture\" />",
+      "props": {
+        "id": "diagram id from src/visuals",
+        "height": "optional px; default sizes to aspect ratio",
+        "interaction": "full (default: click, pan, pinch, expand) | inspect (click and expand, picture fixed) | none (look only)",
+        "mode": "optional still | live; fixes the motion and removes the reader's pause and Still/Live controls"
+      }
+    },
+    {
+      "name": "StepPlayer",
+      "package": "@docframes/flow (via site wrapper)",
+      "use": "Tell a story over a diagram in steps: what lights up, what moves, what the learner reads, which code lines run. Steps with data also show the rows before and after.",
+      "mdx": "<StepPlayer id=\"supermart-job\" />",
+      "props": {
+        "id": "flow id",
+        "interaction": "full (default) | inspect | none, for the diagram; step controls always work",
+        "nextHref": "optional link on last step",
+        "nextLabel": "its label",
+        "view": "technical (default) | everyday; the view that opens first when the flow has an everyday version"
+      }
+    },
+    {
+      "name": "Notebook",
+      "package": "@docframes/notebook (via site wrapper)",
+      "use": "The standard opening of a doc set: a card that opens a full-screen 3D notebook (cover, contents, introduction, chapters with figures to operate, optional story, exploded drawing) and comes back to the lesson. Written as a data file, see recipes/notebook.md.",
+      "mdx": "<Notebook id=\"spark\" />",
+      "props": {
+        "id": "id of a *.notebook.ts file registered in src/visuals/notebooks.ts"
+      }
+    },
+    {
+      "name": "Journey",
+      "package": "@docframes/journey (via site wrapper)",
+      "use": "The standard for a data flow: a card that opens a full-screen 3D scroll story (problem, parts, data flow) and comes back to the lesson. Written as a data file, see recipes/journey.md.",
+      "mdx": "<Journey id=\"supermart\" />",
+      "props": {
+        "id": "id of a *.journey.ts file registered in src/visuals/journeys.ts"
+      }
+    },
+    {
+      "name": "DataTrace",
+      "package": "@docframes/flow (via site wrapper)",
+      "use": "Every data table of a flow in one place, with the row count after each operation. Put it after the StepPlayer as a summary.",
+      "mdx": "<DataTrace id=\"supermart-job\" />",
+      "props": {
+        "id": "id of a flow whose steps have data"
+      }
+    },
+    {
+      "name": "Versions",
+      "package": "@docframes/flow (via site wrapper)",
+      "use": "Release timeline over a diagram: pick a version, see where it changed the system and which problem it solved.",
+      "mdx": "<Versions id=\"spark-versions\" />",
+      "props": {
+        "id": "id of a *.changes.ts file",
+        "height": "optional px",
+        "interaction": "inspect (default) | full | none"
+      }
+    },
+    {
+      "name": "FlowVideo",
+      "package": "@docframes/video (optional, via src/components/video.tsx and mdx-site.tsx)",
+      "optional": true,
+      "use": "Only in sites that turned videos on (docs page visuals/video). Play a flow as a video (chapters, scrubbing, speed, full screen). For a watch-through or recap; lessons use StepPlayer. Never both for the same flow on one page.",
+      "mdx": "<FlowVideo id=\"supermart-job\" />",
+      "props": {
+        "id": "flow id"
+      }
+    },
+    {
+      "name": "Glance",
+      "package": "@docframes/learn",
+      "use": "Opening card of a topic's first page: what it is, what it does, where it sits, when not to use it. Once per topic.",
+      "mdx": "<Glance is=\"…\" does=\"…\" where=\"…\" notFor=\"…\" />"
+    },
+    {
+      "name": "Analogy",
+      "package": "@docframes/learn",
+      "use": "Everyday analogy for an abstract idea, optionally with a real ↔ tech mapping table. Always give breaks: where it stops being true.",
+      "mdx": "<Analogy icon=\"mailbox\" title=\"Shuffle is like a post office\" labels={{ real: \"Post office\", tech: \"Spark\" }} mapping={[{ real: \"Postcode\", tech: \"hash(key) % partitions\" }]} breaks=\"…\">…</Analogy>"
+    },
+    {
+      "name": "Callout",
+      "package": "@docframes/learn",
+      "use": "Side remark. Variants note | tip | warning | pitfall. Max 1-2 per section.",
+      "mdx": "<Callout variant=\"pitfall\" title=\"Easy to confuse\">…</Callout>"
+    },
+    {
+      "name": "Compare",
+      "package": "@docframes/learn",
+      "use": "Comparison table. true/false render as check/cross, null as n/a. highlight = column index.",
+      "mdx": "<Compare columns={[\"A\", \"B\"]} highlight={1} rows={[{ label: \"Needs shuffle\", values: [true, false], note: \"optional\" }]} />"
+    },
+    {
+      "name": "Expandable",
+      "package": "@docframes/learn",
+      "use": "Optional depth that opens in place, so the main path stays short.",
+      "mdx": "<Expandable title=\"What is in the .index file?\" tag=\"internals\">…</Expandable>"
+    },
+    {
+      "name": "Quiz",
+      "package": "@docframes/learn",
+      "use": "One check-for-understanding question with an explanation.",
+      "mdx": "<Quiz question=\"…\" options={[\"…\", \"…\"]} answer={1} explanation=\"…\" />"
+    },
+    {
+      "name": "Term",
+      "package": "@docframes/learn",
+      "use": "Inline glossary term with a tooltip definition.",
+      "mdx": "<Term def=\"A slice of data one task processes.\">partition</Term>"
+    },
+    {
+      "name": "Claim",
+      "package": "@docframes/learn",
+      "use": "Confidence tag for a technical statement: measured | release-notes | illustration | background. measured and release-notes need source (and href for a web page).",
+      "mdx": "<Claim level=\"measured\" source=\"docs/03-core-flow.md 1.7\">Exchange #1 is 648 bytes.</Claim>"
+    },
+    {
+      "name": "Steps / Step",
+      "package": "@docframes/learn",
+      "use": "Static numbered sequence in prose (no diagram).",
+      "mdx": "<Steps><Step title=\"…\">…</Step></Steps>"
+    },
+    {
+      "name": "CodeBlock",
+      "package": "@docframes/learn/code-block",
+      "use": "Fenced code is automatic. Use the tag only to highlight lines or add a title.",
+      "mdx": "<CodeBlock lang=\"python\" title=\"job.py\" highlight={[2, 3]} code={`...`} />"
+    }
+  ]
+}

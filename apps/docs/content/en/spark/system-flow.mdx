@@ -1,0 +1,45 @@
+---
+title: "How do the parts work together?"
+description: "Who plans, who provides machines, who does the work, and which way data really goes."
+section: spark
+order: 3
+topic: spark
+part: system-flow
+prerequisites: [spark/problem]
+related: [visuals/diagram]
+---
+
+## The big picture
+
+Spark has three main roles. Watch the data edges: they run straight from storage to the executors, **not** through the driver. Click a box to read its role; Driver opens a diagram of its insides.
+
+<Diagram id="spark-architecture" />
+
+## Each part
+
+<Compare
+  columns={["Does", "Does not"]}
+  rows={[
+    { label: "Driver", values: ["Turns code into a plan, cuts stages, hands out tasks, remembers where shuffle files are", "Read the input data"] },
+    { label: "Cluster manager", values: ["Provides machines, starts executors", "Know anything about the query"] },
+    { label: "Executor", values: ["Runs tasks, keeps cache, writes shuffle files to its own disk", "Decide the order of work"] },
+    { label: "Storage", values: ["Holds input data and results", "Compute"] },
+  ]}
+/>
+
+## Who talks to whom, in order
+
+<Steps>
+  <Step title="The client sends a question">`filter`, `join`, `groupBy` only describe intent. Nothing runs yet.</Step>
+  <Step title="The driver plans">On an action such as `show()`, the driver optimizes the plan and cuts it into stages wherever a shuffle is needed.</Step>
+  <Step title="The cluster manager provides staff">The driver asks for executors. After that the cluster manager takes no part in the computation.</Step>
+  <Step title="Executors work">Each task handles one partition. Between stages, executors exchange data directly.</Step>
+  <Step title="The result comes back">Small results return to the driver; large ones are written straight to storage by the executors.</Step>
+</Steps>
+
+<Quiz
+  question="Do 300 GB of input data pass through the driver?"
+  options={["Yes, the driver reads and splits them", "No, executors read straight from storage", "Only on YARN"]}
+  answer={1}
+  explanation="The driver only sends tasks, which say what part to read. If data went through the driver, one machine would be the bottleneck again, the very problem Spark was built to avoid."
+/>

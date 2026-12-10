@@ -1,0 +1,23 @@
+---
+title: Chuyển động
+description: Mỗi chuyển động có tên, có ý nghĩa và có số liệu. Không có chuyển động nào ngoài catalog này.
+section: design
+order: 2
+related: [design/principles]
+---
+
+## Vì sao cần catalog
+
+Chuyển động trong site học tập chỉ có một việc: cho người học thấy **cái gì vừa thay đổi**. Một gói tin chạy trên cạnh nghĩa là dữ liệu đi theo hướng đó. Một node sáng lên nghĩa là bước này nói về nó.
+
+Mỗi motion có `slug` để gọi khi prompt, ví dụ: "chuyển bước bằng `step-swap`, node đang nói tới dùng `highlight-pulse`". Muốn thêm motion mới thì thêm vào `packages/motion/src/catalog.ts` trước, kèm số liệu, rồi mới viết code.
+
+<MotionCatalog />
+
+## Giảm chuyển động
+
+Toàn site bọc trong `MotionProvider` (`reducedMotion="user"`). Người dùng bật "giảm chuyển động" trong hệ điều hành sẽ thấy:
+
+- Sơ đồ bắt đầu ở chế độ Tĩnh, không có gói tin chạy; cạnh đang hoạt động vẫn được tô màu và có mũi tên.
+- Chuyển bước bằng mờ dần ngắn thay vì trượt.
+- Nút Tĩnh/Chuyển động vẫn còn, để người xem tự bật khi muốn.

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "flow-video",
+  "type": "registry:component",
+  "title": "Flow video (optional)",
+  "description": "The <FlowVideo> wrapper. Needs @docframes/video, which uses Remotion (own license). Register it in src/components/mdx-site.tsx. Not part of the starter site.",
+  "registryDependencies": [
+    "learning-pages"
+  ],
+  "dependencies": [
+    "@docframes/video"
+  ],
+  "meta": {
+    "optional": true
+  },
+  "files": [
+    {
+      "path": "src/components/video.tsx",
+      "type": "registry:component",
+      "target": "src/components/video.tsx",
+      "content": "\"use client\"\n\nimport { FlowVideo } from \"@docframes/video\"\nimport \"@docframes/video/styles.css\"\nimport { visuals } from \"@/visuals\"\nimport { MissingVisual } from \"./visuals\"\n\n/**\n * MDX: <FlowVideo id=\"supermart-job\" />\n * Optional: only for sites that install @docframes/video (Remotion). Turn it on in mdx-site.tsx.\n */\nexport function DocframesVideo({ id }: { id: string }) {\n  const flow = visuals.getFlow(id)\n  const diagram = flow ? visuals.getDiagram(flow.diagram) : undefined\n  if (!flow || !diagram) return <MissingVisual kind=\"flow\" id={id} />\n  return <FlowVideo flow={flow} diagram={diagram} />\n}\n"
+    }
+  ]
+}

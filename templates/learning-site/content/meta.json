@@ -1,0 +1,7 @@
+{
+  "title": "Knowledge Hub",
+  "sections": [
+    { "id": "start", "title": { "vi": "Bắt đầu", "en": "Start" } },
+    { "id": "core", "title": { "vi": "Luồng chính", "en": "Core flow" } }
+  ]
+}

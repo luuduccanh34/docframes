@@ -1,0 +1,97 @@
+---
+title: Using Docframes in a repo
+description: Five steps to give a learning repo (e.g. spark) a site with diagrams, flows and search.
+section: start
+order: 2
+related: [visuals/diagram, ai]
+---
+
+## 1. Create the site from the template
+
+Run this in your repo. It creates a Next.js app with everything wired in the folder `site`:
+
+```bash
+pnpm dlx @docframes/cli init site
+cd site && pnpm install && pnpm dev
+```
+
+Needs Node 22 or later and pnpm. For a new release, run `pnpm update "@docframes/*"`.
+
+<Expandable title="Working next to a clone of the framework">
+  To change the framework and the site together, call the CLI from the clone: `node docframes/packages/cli/bin/docframes.mjs init spark/site`. The packages then point at the clone with `link:`, so the site sees every change at once.
+</Expandable>
+
+## 2. Styles and shell
+
+`src/app/globals.css` is a few imports. Colors, type and spacing all come from `@docframes/tokens`. The `@source` line lets Tailwind scan the Docframes packages for classes; `docframes init` fills in the right path.
+
+```css
+@import "tailwindcss";
+@import "@docframes/tokens/theme.css";
+@import "@docframes/diagram/styles.css";
+@import "@docframes/flow/styles.css";
+@import "@docframes/learn/styles.css";
+@source "../../node_modules/@docframes";
+```
+
+The shell (header, sidebar, table of contents, search) lives in `src/components/shell` and belongs to the site: edit it freely. To pull a newer version from the framework, re-add the `learning-shell` registry item (`registry/r/learning-shell.json`) with `npx shadcn add <path to the json>`. Site-only MDX components go in `src/components/mdx-site.tsx`.
+
+## 3. Write content
+
+```text
+content/
+  meta.json            section order and titles
+  vi/index.mdx         home page
+  vi/core-flow.mdx     an article
+  en/core-flow.mdx     English version (falls back to Vietnamese if missing)
+```
+
+Frontmatter decides the section, order, prerequisites and related topics:
+
+```yaml
+---
+title: How shuffle works
+description: One-sentence summary, shown under the title and in search.
+section: core
+order: 3
+prerequisites: [core-flow]
+related: [aqe]
+---
+```
+
+## 4. Add diagrams and flows
+
+Scaffold with the CLI, then register them in `src/visuals/index.ts`:
+
+```bash
+pnpm docframes new diagram spark-architecture src/visuals
+pnpm docframes new flow shuffle-write spark-architecture src/visuals
+```
+
+In MDX, refer to them by id:
+
+```mdx
+<Diagram id="spark-architecture" />
+<StepPlayer id="shuffle-write" />
+```
+
+To teach a whole technology, scaffold its six parts with `pnpm docframes new topic <id>`. The [Spark topic](/en/spark/what) is the finished example.
+
+## 5. Validate
+
+```bash
+pnpm docframes validate src/visuals   # diagrams, flows, versions
+pnpm docframes check                  # pages too: links, incomplete topics, leftover TODO
+```
+
+Every issue has a path, a message and a repair hint. For a mistyped node:
+
+```text
+✗ flow "shuffle-write"
+  steps[2].state.lit[0]: "executr-1" is not a node, group or edge in diagram "spark-architecture".
+    hint: Did you mean "executor-1"? Valid: client, driver, ...
+```
+
+<Callout variant="note">
+  The site also checks at startup (`defineVisuals`), so mistakes never reach the browser.
+</Callout>

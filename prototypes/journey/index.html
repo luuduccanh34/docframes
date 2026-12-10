@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đi theo hóa đơn số 7 · Spark</title>
+    <meta name="description" content="Bản thử template Hành trình: 12 hóa đơn đi qua một job Spark." />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="veil" aria-hidden="true"></div>
+
+    <header class="top">
+      <a href="#mo-dau" class="brand">Spark</a>
+      <nav class="chapters" aria-label="Các chặng">
+        <button type="button" data-mode="brief">Bài toán</button>
+        <button type="button" data-mode="tour">Thành phần</button>
+        <button type="button" data-mode="flow">Dòng dữ liệu</button>
+      </nav>
+      <button type="button" class="toggle" id="meter-toggle" aria-controls="meter" aria-expanded="true">Thông số</button>
+    </header>
+    <section id="meter" aria-label="Thông số của trạm hiện tại">
+      <dl></dl>
+      <button type="button" data-more="profile">Hồ sơ flow</button>
+    </section>
+
+    <main id="story">
+      <section class="stop stop--intro" id="s-mo-dau" data-side="left">
+        <h1>Đi theo<br />hóa đơn số 7</h1>
+        <p>12 hóa đơn của chuỗi SuperMart sắp đi qua Spark. Giám đốc chỉ hỏi một câu: <b>quý 4, hai món bán chạy nhất ở mỗi khu vực là gì?</b></p>
+        <p class="cue"><button type="button" data-mode="brief">Bắt đầu từ bài toán</button></p>
+        <p class="cue"><button type="button" class="plain" data-go="1">Xem thẳng dòng dữ liệu</button></p>
+      </section>
+
+      <section class="stop" id="s-tram-1" data-side="left">
+        <p class="where">Trạm 1</p>
+        <h2>Ba thùng thì chia cho ba người</h2>
+        <p>Driver đọc câu hỏi, thấy dữ liệu có 3 thùng nên tạo 3 việc. Máy E0 nhận thùng 1. Máy E1 nhận thùng 0 và 2.</p>
+        <p class="term">Mỗi thùng là một <b>partition</b>, mỗi việc là một <b>task</b>.</p>
+        <button type="button" class="more" data-more="tram-1">Đọc sâu hơn</button>
+      </section>
+
+      <section class="stop" id="s-tram-2" data-side="right">
+        <p class="where">Trạm 2</p>
+        <h2>Sai quý thì dừng ở đây</h2>
+        <p>Ba cửa làm cùng lúc, mỗi cửa một thùng. Đơn 3 và đơn 11 không thuộc quý 4 nên bị bỏ ngay.</p>
+        <p class="count"><output id="left">12</output><span>đơn còn đi tiếp</span></p>
+        <p class="term">Bỏ sớm thì các trạm sau đỡ việc. Đây là <b>filter</b>.</p>
+        <button type="button" class="more" data-more="tram-2">Đọc sâu hơn</button>
+      </section>
+
+      <section class="stop" id="s-tram-3" data-side="left">
+        <p class="where">Trạm 3</p>
+        <h2>Mang sổ cửa hàng tới tận nơi</h2>
+        <p>Hóa đơn chỉ ghi mã cửa hàng. Bảng cửa hàng rất nhỏ, nên Spark chép cho mỗi máy một bản. Đơn đi qua được đóng dấu khu vực: S4 của đơn 7 là Nam.</p>
+        <p class="term">Cách làm này gọi là <b>broadcast join</b>.</p>
+        <button type="button" class="more" data-more="tram-3">Đọc sâu hơn</button>
+      </section>
+
+      <section class="stop" id="s-tram-4" data-side="right">
+        <p class="where">Trạm 4</p>
+        <h2>Chia ngăn rồi ghi xuống đĩa</h2>
+        <p>Muốn cộng được, đơn cùng khu vực và cùng món phải về một chỗ. Mỗi task chia hàng của mình vào 4 ngăn, theo nơi sẽ đến. Đơn 7 vào ngăn 0.</p>
+        <p class="term">Đây là nửa đầu của <b>shuffle</b>: ghi ra đĩa của chính máy mình.</p>
+        <button type="button" class="more" data-more="tram-4">Đọc sâu hơn</button>
+      </section>
+
+      <section class="stop" id="s-tram-5" data-side="left">
+        <p class="where">Trạm 5</p>
+        <h2>Khác máy thì phải đi qua mạng</h2>
+        <p>Mỗi thùng mới gom một ngăn từ cả ba file. Đơn 7 đã ở sẵn máy E1 nên đi thẳng. Đơn 12 ở máy E0 phải đi xe tải sang.</p>
+        <p class="count"><output>358 B</output><span>trong 648 B phải qua mạng</span></p>
+        <p class="term">Đây là nửa sau của <b>shuffle</b>, và thường là đoạn tốn kém nhất.</p>
+        <button type="button" class="more" data-more="tram-5">Đọc sâu hơn</button>
+      </section>
+
+      <section class="stop" id="s-tram-6" data-side="right">
+        <p class="where">Trạm 6</p>
+        <h2>Gặp nhau rồi mới cộng được</h2>
+        <p>Trong mỗi thùng, các đơn cùng khu vực và cùng món nhập làm một. Đơn 7 gặp đơn 12:</p>
+        <p class="sum"><span>9</span><i>+</i><span>11</span><i>=</i><b>20</b></p>
+        <p class="term">10 dòng còn 5. Bước này là <b>aggregate</b>.</p>
+        <button type="button" class="more" data-more="tram-6">Đọc sâu hơn</button>
+      </section>
+
+      <section class="stop" id="s-tram-7" data-side="left">
+        <p class="where">Trạm 7</p>
+        <h2>Gom theo khu vực để xếp hạng</h2>
+        <p>Muốn biết món nào đứng đầu, mọi món của một khu vực phải nằm cạnh nhau. Hàng lại đổi chỗ lần nữa, rồi xếp từ cao xuống thấp. Hạng 3 bị bỏ.</p>
+        <p class="term">Xếp hạng trong từng nhóm gọi là <b>window</b>.</p>
+        <button type="button" class="more" data-more="tram-7">Đọc sâu hơn</button>
+      </section>
+
+      <section class="stop" id="s-ket" data-side="left">
+        <h2>Nam: Bánh. Bắc: Sữa.</h2>
+        <p>Đứng thứ hai là Sữa ở Nam và Bánh ở Bắc. Bạn đã có câu trả lời cho giám đốc, kèm số liệu.</p>
+        <p id="verdict"></p>
+        <p class="term">Đơn 7 góp 9 trong con số 20 của Bánh. Từ 12 hóa đơn, còn lại 4 dòng.</p>
+        <button type="button" class="more" data-more="tram-8">Nếu một máy chết giữa đường?</button>
+        <button type="button" class="more" data-go="0">Đi lại từ đầu</button>
+      </section>
+
+      <section class="stop guide" id="guide" data-side="left" inert aria-live="polite">
+        <p class="where"></p>
+        <h2></h2>
+        <div class="body"></div>
+        <p class="steps"><button type="button" class="plain" id="prev">Quay lại</button><button type="button" id="next">Tiếp</button><button type="button" class="plain" id="auto" aria-pressed="false">Tự chạy</button></p>
+      </section>
+    </main>
+    <div id="track" aria-hidden="true"></div>
+
+    <nav class="rail" aria-label="Các trạm"><ol></ol></nav>
+
+    <dialog id="more" aria-labelledby="more-title">
+      <form method="dialog"><button aria-label="Đóng">Đóng</button></form>
+      <div class="sheet" data-for="tram-1">
+        <h2>Partition và task</h2>
+        <p>Spark không xử lý "một bảng". Nó xử lý từng phần, và mỗi phần là một partition. Ở đây mỗi file Parquet thành một partition, nên có 3.</p>
+        <p>Số partition quyết định bao nhiêu việc chạy được cùng lúc. Ba partition thì nhiều nhất ba task, dù cụm có 100 nhân.</p>
+        <p>Trước khi giao việc, driver đã đổi câu hỏi thành kế hoạch chạy và cắt nó thành 3 stage. Phần lập kế hoạch không có dữ liệu di chuyển nên bài này không vẽ.</p>
+        <table><caption>12 hóa đơn, theo file</caption><thead><tr><th>Thùng</th><th>Đơn</th><th>Cửa hàng</th><th>Món</th><th>Tiền</th><th>Ngày</th></tr></thead><tbody id="rows"></tbody></table>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục 0.1, 1.5, 1.6. Dữ liệu minh họa của lab.</p>
+      </div>
+      <div class="sheet" data-for="tram-2">
+        <h2>Lọc sớm</h2>
+        <pre><code>orders.filter("order_date >= '2026-10-01'")</code></pre>
+        <p>12 dòng còn 10. Hai đơn bị bỏ ở đây nên không tốn công ghi đĩa và đi qua mạng ở các trạm sau.</p>
+        <table><caption>Kết quả của từng task</caption><thead><tr><th>Task</th><th>Vào</th><th>Còn lại</th><th>Bị bỏ</th></tr></thead><tbody><tr><td>1.0</td><td>1, 2, 3, 4</td><td>1, 2, 4</td><td>3 (15/09)</td></tr><tr><td>1.1</td><td>9, 10, 11, 12</td><td>9, 10, 12</td><td>11 (01/08)</td></tr><tr><td>1.2</td><td>5, 6, 7, 8</td><td>5, 6, 7, 8</td><td>Không</td></tr></tbody></table>
+        <p class="limit"><b>Chỗ ví dụ không đúng:</b> cửa kiểm tra đứng cố định, còn task chạy xong là hết. Lọc, gắn khu vực và chia ngăn cũng không phải ba nơi: cùng một task làm liền một mạch.</p>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục S1.a. Đo bằng lab.</p>
+      </div>
+      <div class="sheet" data-for="tram-3">
+        <h2>Broadcast join</h2>
+        <pre><code>.join(stores, "store_id")</code></pre>
+        <p>Có hai cách ghép hóa đơn với cửa hàng: chuyển hóa đơn đi tìm cửa hàng, hoặc mang bảng cửa hàng tới chỗ hóa đơn. Bảng <code>stores</code> chỉ có 4 dòng nên cách thứ hai rẻ hơn nhiều.</p>
+        <p>Bảng nhỏ được gom về driver trước, rồi driver phát cho mỗi executor một bản giữ trong RAM. Đây là lúc driver có cầm dữ liệu; hóa đơn thì không bao giờ đi qua nó.</p>
+        <p>Spark tự chọn cách này khi bảng nhỏ hơn <code>spark.sql.autoBroadcastJoinThreshold</code>. Bảng lớn quá mà vẫn phát thì driver và executor có thể hết bộ nhớ.</p>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục 1.4, 1.5, S1.b.</p>
+      </div>
+      <div class="sheet" data-for="tram-4">
+        <h2>Nửa đầu của shuffle: ghi</h2>
+        <p>Ngăn đích được tính từ chính nội dung: <code>hash(khu vực, món) % 4</code>. Cùng khu vực và cùng món thì luôn ra cùng một số, dù ở task nào.</p>
+        <table><caption>File shuffle của mỗi task</caption><thead><tr><th>Task</th><th>Máy</th><th>Ngăn 0</th><th>Ngăn 1</th><th>Ngăn 2</th><th>Ngăn 3</th><th>Cả file</th></tr></thead><tbody><tr><td>1.0</td><td>E1</td><td>0</td><td>86</td><td>0</td><td>100</td><td>186 B</td></tr><tr><td>1.1</td><td>E0</td><td>86</td><td>0</td><td>0</td><td>100</td><td>186 B</td></tr><tr><td>1.2</td><td>E1</td><td>86</td><td>86</td><td>0</td><td>104</td><td>276 B</td></tr></tbody></table>
+        <p>Mỗi task ghi một file dữ liệu và một file chỉ mục. File chỉ mục cho biết từng ngăn bắt đầu ở đâu, nhờ vậy task sau chỉ đọc đúng ngăn của mình.</p>
+        <p><b>Cộng tạm trước khi ghi.</b> Mỗi task cộng trước các dòng cùng khóa. Ở đây chưa gộp được gì: 10 dòng vẫn là 10. Với dữ liệu lớn, đây là chỗ giảm khối lượng mạnh nhất.</p>
+        <p class="limit"><b>Chỗ ví dụ không đúng:</b> thứ được ghi là tổng tạm của từng nhóm, không phải từng hóa đơn. Ở đây hai thứ trùng nhau vì mỗi nhóm trong một task chỉ có một đơn.</p>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục S1.c, S1.d. Đo bằng lab, AQE tắt.</p>
+      </div>
+      <div class="sheet" data-for="tram-5">
+        <h2>Nửa sau của shuffle: đọc</h2>
+        <p>Task mới chủ động đi lấy. Nó hỏi driver file nằm ở máy nào, rồi đọc thẳng từ đĩa máy đó. Dữ liệu không đi qua driver.</p>
+        <table><caption>Mỗi thùng lấy hàng từ đâu</caption><thead><tr><th>Thùng</th><th>Task</th><th>Cùng máy</th><th>Qua mạng</th></tr></thead><tbody><tr><td>0</td><td>2.0 ở E1</td><td>86 B</td><td>86 B</td></tr><tr><td>1</td><td>2.1 ở E0</td><td>0 B</td><td>172 B</td></tr><tr><td>2</td><td>2.2 ở E0</td><td>0 B</td><td>0 B</td></tr><tr><td>3</td><td>2.3 ở E1</td><td>204 B</td><td>100 B</td></tr></tbody></table>
+        <p><b>Vì sao tốn kém?</b> Phải ghi đĩa, đọc đĩa rồi đi qua mạng. Với 648 B thì không đáng kể. Với hàng trăm GB thì đây thường là chỗ nghẽn.</p>
+        <p><b>Thùng 2 rỗng, thùng 3 đông nhất.</b> Không nhóm nào rơi vào số 2, còn số 3 nhận tới ba nhóm. Lệch như vậy ở dữ liệu lớn gọi là data skew.</p>
+        <p>File cũ vẫn nằm trên đĩa sau khi được đọc, vì vậy bản mờ còn ở lại trong ngăn.</p>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục S2.a và "Trạng thái trên từng executor". Đo bằng lab với 2 executor.</p>
+      </div>
+      <div class="sheet" data-for="tram-6">
+        <h2>Cộng lần cuối</h2>
+        <table><caption>5 nhóm sau khi cộng</caption><thead><tr><th>Thùng</th><th>Nhóm</th><th>Phép cộng</th><th>Tổng</th></tr></thead><tbody><tr><td>0</td><td>Nam, Bánh</td><td>11 + 9</td><td>20</td></tr><tr><td>1</td><td>Bắc, Bánh</td><td>5 + 6</td><td>11</td></tr><tr><td>3</td><td>Bắc, Sữa</td><td>10 + 15 + 8</td><td>33</td></tr><tr><td>3</td><td>Nam, Sữa</td><td>7 + 12</td><td>19</td></tr><tr><td>3</td><td>Nam, Nước</td><td>4</td><td>4</td></tr></tbody></table>
+        <p>Cộng các tổng lại được 87, đúng bằng 10 đơn hợp lệ. Không đồng nào bị mất hay đếm hai lần.</p>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục S2.a. Đo bằng lab.</p>
+      </div>
+      <div class="sheet" data-for="tram-7">
+        <h2>Vì sao phải đổi chỗ lần nữa</h2>
+        <p>Lần trước hàng được chia theo <b>khu vực và món</b>, nên Bánh và Sữa của miền Bắc nằm ở hai thùng khác nhau. Xếp hạng cần mọi món của một khu vực ở cùng một nơi, nên phải chia lại theo <b>khu vực</b>.</p>
+        <table><caption>Sau khi xếp hạng</caption><thead><tr><th>Khu vực</th><th>Món</th><th>Tổng</th><th>Hạng</th><th>Giữ</th></tr></thead><tbody><tr><td>Bắc</td><td>Sữa</td><td>33</td><td>1</td><td>Có</td></tr><tr><td>Bắc</td><td>Bánh</td><td>11</td><td>2</td><td>Có</td></tr><tr><td>Nam</td><td>Bánh</td><td>20</td><td>1</td><td>Có</td></tr><tr><td>Nam</td><td>Sữa</td><td>19</td><td>2</td><td>Có</td></tr><tr><td>Nam</td><td>Nước</td><td>4</td><td>3</td><td>Không</td></tr></tbody></table>
+        <p>Trong lab, cả hai khu vực đều rơi vào cùng một task, là task 3.2 ở máy E1. Nó đọc 199 B ngay trên máy và 86 B qua mạng.</p>
+        <p><b>Cảnh báo ở quy mô lớn:</b> số khu vực thường rất ít, nên vài task gánh gần hết dữ liệu.</p>
+        <p class="limit"><b>Chỗ ví dụ rút gọn:</b> lần đổi chỗ này cũng ghi ra đĩa trước như trạm 4. Cảnh chỉ vẽ đoạn đi qua mạng để khỏi lặp lại.</p>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục S2.c và Stage 3. Đo bằng lab.</p>
+      </div>
+      <div class="sheet" data-for="tram-8">
+        <h2>Nếu một máy chết giữa đường?</h2>
+        <p>Giả sử máy E1 chết khi các thùng mới đang lấy hàng. File shuffle nằm trên đĩa của nó mất theo.</p>
+        <p>Task đang đọc báo lỗi <code>FetchFailed</code>. Driver biết file nào đã mất và chỉ cho chạy lại đúng những task đã ghi ra chúng, từ file gốc trên storage. Phần của máy còn sống vẫn dùng được.</p>
+        <p>Spark không giữ bản dự phòng của kết quả trung gian. Nó nhớ <b>cách tính</b> và tính lại khi cần.</p>
+        <p>Trong lab, 4 dòng kết quả được trả về driver. Trong thực tế người ta thường ghi ra storage.</p>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục 1.9 và "Trạng thái trên từng executor".</p>
+      </div>
+      <div class="sheet" data-for="profile">
+        <h2>Hồ sơ flow</h2>
+        <table class="profile"><tbody>
+          <tr><th>Câu hỏi</th><td>Quý 4/2026, hai món có doanh thu cao nhất ở mỗi khu vực là gì?</td></tr>
+          <tr><th>Dữ liệu vào</th><td><code>orders</code>: 3 file Parquet, 12 dòng<br /><code>stores</code>: 1 file, 4 dòng</td></tr>
+          <tr><th>Kết quả</th><td>4 dòng: hai món đứng đầu của mỗi khu vực</td></tr>
+          <tr><th>Công nghệ</th><td>Spark 4.0.0</td></tr>
+          <tr><th>Kiểu chạy</th><td>Batch: chạy một lần rồi xong</td></tr>
+          <tr><th>Cụm máy</th><td>1 driver, 2 executor, mỗi executor 2 core</td></tr>
+          <tr><th>Cấu hình</th><td><code>spark.sql.shuffle.partitions = 4</code> (mặc định 200)<br />AQE tắt (mặc định bật)</td></tr>
+          <tr><th>Khối lượng việc</th><td>3 stage, 11 task; thêm 1 task để phát bảng <code>stores</code></td></tr>
+        </tbody></table>
+        <table><caption>Số dòng qua từng chặng</caption><thead><tr><th>Bước</th><th>Vào</th><th>Ra</th><th>Trạm</th></tr></thead><tbody>
+          <tr><td>Lọc quý 4</td><td>12</td><td>10</td><td>2</td></tr>
+          <tr><td>Gắn khu vực</td><td>10</td><td>10</td><td>3</td></tr>
+          <tr><td>Cộng tạm trong task</td><td>10</td><td>10</td><td>4</td></tr>
+          <tr><td>Cộng sau shuffle</td><td>10</td><td>5</td><td>6</td></tr>
+          <tr><td>Xếp hạng, lấy hai món đầu</td><td>5</td><td>4</td><td>7</td></tr>
+        </tbody></table>
+        <table><caption>Shuffle thứ nhất: đọc từ đâu</caption><thead><tr><th>Thùng</th><th>Task</th><th>Cùng máy</th><th>Qua mạng</th></tr></thead><tbody>
+          <tr><td>0</td><td>2.0 ở E1</td><td>86 B</td><td>86 B</td></tr>
+          <tr><td>1</td><td>2.1 ở E0</td><td>0 B</td><td>172 B</td></tr>
+          <tr><td>2</td><td>2.2 ở E0</td><td>0 B</td><td>0 B</td></tr>
+          <tr><td>3</td><td>2.3 ở E1</td><td>204 B</td><td>100 B</td></tr>
+          <tr><th>Tổng</th><th></th><th>290 B</th><th>358 B</th></tr>
+        </tbody></table>
+        <p class="src">Nguồn: spark/docs/03-core-flow.md, mục 0, 1.5, 1.7, 1.8. Số liệu đo bằng lab.</p>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

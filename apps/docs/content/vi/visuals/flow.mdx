@@ -1,0 +1,90 @@
+---
+title: Flow từng bước
+description: Một câu chuyện trên một sơ đồ. Mỗi bước khai báo sơ đồ trông thế nào và người học đọc gì.
+section: visuals
+order: 2
+prerequisites: [visuals/diagram]
+related: [spark/what, visuals/video]
+---
+
+## Mạch kể chuyện
+
+Mỗi bước có một `kind`. Thứ tự gợi ý:
+
+<Steps>
+  <Step title="problem">Câu hỏi hoặc vấn đề. Vì sao thứ này tồn tại.</Step>
+  <Step title="concept">Ý tưởng chính trước khi đi vào cơ chế.</Step>
+  <Step title="mechanics">Một hoặc nhiều bước: dữ liệu đi đâu, ai làm gì.</Step>
+  <Step title="result">Kết quả, có số liệu.</Step>
+  <Step title="optimize">Cách làm nhanh hơn hoặc chỗ dễ sai.</Step>
+  <Step title="recap">Tóm lại trong ba bốn câu.</Step>
+</Steps>
+
+`docframes validate` cảnh báo nếu bước đầu không phải `problem` hoặc `concept`.
+
+## Một bước gồm gì
+
+```ts
+{
+  kind: "mechanics",
+  label: { vi: "Shuffle write: chia theo khóa", en: "Shuffle write: split by key" },
+  body: { vi: "Mỗi map task …\n\nGhi xong …", en: "…" },   // dòng trống = đoạn mới, `code`, **đậm**
+  analogy: { icon: "mailbox", text: { vi: "Bưu cục phân thư…", en: "…" } },
+  state: { lit: ["exchange-1"], packets: ["t1-0->exchange-1"], dim: "rest" },
+  lines: [5, 6],                         // dòng code được nhấn (1-based)
+  facts: [{ label: "Size", value: "648 B" }],
+  note: { title: "…", text: "…" },
+  claim: "measured",                     // measured | release-notes | illustration | background
+  sources: [{ label: "docs/03-core-flow.md 1.7" }],   // thêm href nếu là trang web
+  data: { … },                           // dòng vào, dòng ra
+  everyday: { body: { vi: "…", en: "…" } },
+}
+```
+
+## Dữ liệu biến đổi
+
+Bước nào làm dữ liệu đổi hình dạng thì thêm `data`. Bạn chỉ viết các dòng kết quả, và mỗi dòng được tạo từ những dòng nào (`from`). Dòng bị bỏ, dòng gộp, ô đổi giá trị đều do Docframes tính ra, nên hình không thể nói khác dữ liệu.
+
+```ts
+data: {
+  op: { vi: "Cộng theo sản phẩm", en: "Sum by product" },
+  at: "stage-2",                          // node hoặc nhóm làm việc này
+  // input: bỏ trống thì lấy kết quả của bước có data trước đó
+  output: {
+    columns: ["product", "revenue"],
+    rows: [{ id: "milk", cells: ["Milk", 33], from: ["1", "10", "5"] }],
+  },
+}
+```
+
+Dòng đi qua không đổi thì giữ nguyên `id`, không cần `from`. Trên trang, trỏ vào một dòng kết quả để thấy các dòng nguồn sáng lên. `<DataTrace>` gom mọi bảng của một flow vào một chỗ:
+
+<DataTrace id="supermart-job" />
+
+## Kỹ thuật và đời sống
+
+Khai báo `everyday` ở flow (tên đời thường cho từng node, và chỗ ví dụ không còn đúng) và ở từng bước (kể lại bằng lời thường). Người học có thêm nút chuyển góc nhìn ngay tại bước đang xem. `<StepPlayer id="…" view="everyday" />` mở sẵn góc nhìn đời sống.
+
+```ts
+everyday: {
+  labels: { driver: { vi: "Kế toán trưởng", en: "Chief accountant" } },
+  icons: { driver: "clipboard" },
+  breaks: { vi: "task chạy xong là hết, không nhớ gì", en: "a task remembers nothing" },
+}
+```
+
+## Người học có gì
+
+- Nút **Quay lại** và **Tiếp: tên bước sau**, để biết trước mình sắp đọc gì.
+- Phím mũi tên trái phải khi flow đang ở trên màn hình.
+- Thanh bước bấm được để nhảy thẳng.
+- Đường dẫn riêng cho từng bước (`#supermart-job/4`) để gửi cho người khác.
+- Nhớ bước đang học; lần sau mở lại có nút "Tiếp tục ở bước n".
+- Nút **Tự chạy** đi qua từng bước, dừng đủ lâu để đọc. Tự chọn bước khác hoặc cuộn khỏi flow thì dừng.
+- Tạm dừng gói tin tại chỗ, hoặc tắt hẳn bằng Tĩnh / Chuyển động. Bước không có gì di chuyển thì nút tạm dừng mờ đi.
+
+## Ví dụ ngắn
+
+<StepPlayer id="supermart-job" height={400} />
+
+Bản đầy đủ, có giải thích xung quanh, ở [chủ đề Spark](/vi/spark/data-flow).

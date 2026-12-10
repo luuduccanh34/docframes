@@ -1,0 +1,41 @@
+{
+  "name": "@docframes/icons",
+  "version": "0.1.0",
+  "description": "Named icon registry (Lucide) for Docframes: tech icons, real-life analogy icons, node-kind defaults.",
+  "license": "MIT",
+  "homepage": "https://github.com/luuduccanh34/docframes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luuduccanh34/docframes.git",
+    "directory": "packages/icons"
+  },
+  "bugs": "https://github.com/luuduccanh34/docframes/issues",
+  "type": "module",
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/index.tsx",
+    "./names": "./src/names.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@docframes/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "lucide-react": ">=0.500.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

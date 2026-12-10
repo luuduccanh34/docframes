@@ -1,0 +1,463 @@
+{
+  "$id": "docframes/diagram.schema.json",
+  "title": "Docframes Diagram IR v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "vi": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "vi",
+            "en"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "vi": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "vi",
+            "en"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "layout": {
+      "default": {
+        "mode": "auto",
+        "direction": "LR"
+      },
+      "type": "object",
+      "properties": {
+        "mode": {
+          "default": "auto",
+          "type": "string",
+          "enum": [
+            "grid",
+            "auto"
+          ]
+        },
+        "direction": {
+          "default": "LR",
+          "type": "string",
+          "enum": [
+            "LR",
+            "TB"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "preset": {
+      "default": "classic",
+      "type": "string",
+      "enum": [
+        "classic",
+        "blueprint",
+        "editorial"
+      ]
+    },
+    "groups": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "vi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "vi",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "variant": {
+            "default": "region",
+            "type": "string",
+            "enum": [
+              "region",
+              "stage"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nodes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "client",
+              "service",
+              "compute",
+              "storage",
+              "queue",
+              "external",
+              "actor",
+              "concept"
+            ]
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "vi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "vi",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "sublabel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "vi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "vi",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "server",
+              "database",
+              "cpu",
+              "hard-drive",
+              "memory",
+              "cloud",
+              "network",
+              "globe",
+              "monitor",
+              "smartphone",
+              "terminal",
+              "code",
+              "file-code",
+              "file-text",
+              "folder",
+              "table",
+              "layers",
+              "workflow",
+              "git-branch",
+              "split",
+              "merge",
+              "shuffle",
+              "filter",
+              "list-ordered",
+              "gauge",
+              "activity",
+              "key",
+              "lock",
+              "shield",
+              "cable",
+              "radio",
+              "inbox",
+              "send",
+              "box",
+              "boxes",
+              "archive",
+              "timer",
+              "zap",
+              "recycle",
+              "user",
+              "users",
+              "book",
+              "lightbulb",
+              "puzzle",
+              "chef-hat",
+              "utensils",
+              "store",
+              "shopping-cart",
+              "receipt",
+              "warehouse",
+              "truck",
+              "package",
+              "mailbox",
+              "mail",
+              "factory",
+              "hammer",
+              "library",
+              "train",
+              "car",
+              "plane",
+              "ship",
+              "map",
+              "signpost",
+              "traffic-cone",
+              "clock",
+              "hourglass",
+              "calculator",
+              "scale",
+              "clipboard",
+              "building",
+              "landmark",
+              "phone",
+              "coffee",
+              "school"
+            ]
+          },
+          "emphasis": {
+            "type": "boolean"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "vi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "vi",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "drilldown": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "pos": {
+            "type": "object",
+            "properties": {
+              "col": {
+                "type": "number",
+                "minimum": 0
+              },
+              "row": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "col",
+              "row"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "vi": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "vi",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "variant": {
+            "default": "default",
+            "type": "string",
+            "enum": [
+              "default",
+              "data",
+              "control",
+              "emphasis",
+              "dashed"
+            ]
+          },
+          "fromSide": {
+            "type": "string",
+            "enum": [
+              "top",
+              "right",
+              "bottom",
+              "left"
+            ]
+          },
+          "toSide": {
+            "type": "string",
+            "enum": [
+              "top",
+              "right",
+              "bottom",
+              "left"
+            ]
+          },
+          "packet": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "nodes"
+  ],
+  "additionalProperties": false
+}

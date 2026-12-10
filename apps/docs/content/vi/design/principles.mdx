@@ -1,0 +1,50 @@
+---
+title: Nguyên tắc thiết kế
+description: Ít hiệu ứng, nhiều cấu trúc. Mọi quyết định thị giác phục vụ việc hiểu.
+section: design
+order: 1
+related: [design/motion, design/icons]
+---
+
+## Đọc trước, trang trí sau
+
+Site học tập được đọc lâu, đọc đi đọc lại. Thứ giữ người đọc là cấu trúc rõ, không phải hiệu ứng. Docframes chọn:
+
+- **Nền giấy ấm** ở chế độ sáng, **mực ấm** ở chế độ tối. Không navy, không neon.
+- **Một màu nhấn duy nhất** (cam đất). Nó chỉ xuất hiện ở chỗ đang được nói tới: bước hiện tại, node đang sáng, link.
+- **Màu theo loại node** rất nhạt, luôn đi kèm icon và nhãn, để người mù màu vẫn đọc được.
+- **Khối code luôn tối**, ở cả hai chế độ, để mắt nhận ra ngay "đây là code".
+
+<TokenSwatches />
+
+## Cỡ chữ
+
+Sáu bậc, không hơn. Bài viết dùng `text-base` với độ rộng dòng khoảng 70 ký tự.
+
+<TypeScale />
+
+## Danh sách cấm
+
+Những thứ làm site trông như "AI tạo ra" hoặc làm người học mất tập trung. `ai/AGENTS.md` có cùng danh sách để AI tuân theo.
+
+<Compare
+  columns={["Không dùng", "Dùng thay"]}
+  rows={[
+    { label: "Hiệu ứng", values: ["Glow, gradient trang trí, backdrop blur, bóng đổ nặng", "Viền 1px, một bóng nhẹ cho lớp nổi"] },
+    { label: "Trang chủ", values: ["Hero + nút CTA + dải số liệu + lưới thẻ có icon", "Sơ đồ tổng quan và danh sách bài theo thứ tự học"] },
+    { label: "Nhãn", values: ["Eyebrow viết hoa giãn chữ ở mọi mục", "Tên mục bình thường, chữ đậm vừa"] },
+    { label: "Trang trí", values: ["Mascot, emoji, hình minh họa vô nghĩa", "Icon Lucide có nghĩa, đúng ngữ cảnh"] },
+    { label: "Chuyển động", values: ["Hover nhấc thẻ, animation lặp vô hạn", "Chỉ motion trong catalog, mỗi motion có ý nghĩa"] },
+    { label: "Màu", values: ["Hex viết cứng trong component", "CSS variable từ @docframes/tokens"] },
+  ]}
+/>
+
+## Khi nào dùng thành phần nào
+
+<Steps>
+  <Step title="Có quan hệ giữa các thành phần?">Dùng `<Diagram>`. Người đọc bấm vào node để xem giải thích.</Step>
+  <Step title="Có thứ tự thời gian, dữ liệu đi qua nhiều chỗ?">Dùng `<StepPlayer>`. Mỗi bước sáng một phần sơ đồ.</Step>
+  <Step title="Có hai lựa chọn cần cân nhắc?">Dùng `<Compare>`.</Step>
+  <Step title="Chi tiết sâu mà không phải ai cũng cần?">Dùng `<Expandable>` để luồng chính vẫn gọn.</Step>
+  <Step title="Khái niệm trừu tượng?">Thêm `<Analogy>` với một vật đời thường, và nói rõ chỗ ví dụ không còn đúng.</Step>
+</Steps>
