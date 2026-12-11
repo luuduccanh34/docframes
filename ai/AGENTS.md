@@ -66,7 +66,7 @@ Only motions from `catalog/motions.json` (source: `packages/motion/src/catalog.t
 - Diagrams, flows and version histories are data files: `*.diagram.ts`, `*.flow.ts`, `*.changes.ts`, registered in `src/visuals/index.ts`, and `*.journey.ts`, registered in `src/visuals/journeys.ts`, and `*.notebook.ts`, registered in `src/visuals/notebooks.ts`. Never draw a system diagram with hand-written SVG or absolutely positioned divs.
 - Every technical number has a source. Tag claims with `claim` / `<Claim level>`: `measured` (lab), `release-notes`, `illustration` (made-up example or estimate), `background` (general knowledge). `measured` and `release-notes` also need `sources` / `source`. No source in the material you were given? Ask, or leave the statement out. Never invent a number, a date, a version or a link.
 - When data changes shape, show the rows (`step.data`), not a sentence about them. Write rows and `from`; dropped, merged and changed are computed.
-- Analogies use everyday objects (`catalog/icons.json` → `life`) and say where they stop being true (`breaks`). One topic uses one everyday world.
+- Analogies use everyday objects (`catalog/icons.json` → `life`) and must hold: when a comparison teaches something false, change the comparison (add the missing role, rename a thing) until it is right. `breaks` is the last resort, for what cannot be fixed. One topic uses one everyday world.
 - One diagram answers one question. More than ~12 nodes: split and use `drilldown`.
 - A flow tells one story: `problem` → `concept` → `mechanics`… → `result` → `optimize` → `recap`.
 - Vietnamese text: full diacritics, technical terms stay in English, short direct sentences.

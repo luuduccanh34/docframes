@@ -98,7 +98,9 @@ export function checkSite(pages: SitePage[], visuals: SiteVisuals, locales: read
       }
     }
     for (const match of text.matchAll(/\]\(\/(\w+)\/?([^)#\s]*)(?:#[^)]*)?\)/g)) {
-      if (locales.includes(match[1]!) && !slugs.has(match[2]!.replace(/\/$/, ""))) add("error", `Broken link: /${match[1]}/${match[2]}`, "Link to an existing page slug.")
+      const to = match[2]!.replace(/\/$/, "")
+      const opens = /^journey\/(.+)$/.exec(to)
+      if (locales.includes(match[1]!) && !slugs.has(to) && !(opens && visuals.journeys?.includes(opens[1]!))) add("error", `Broken link: /${match[1]}/${match[2]}`, "Link to an existing page slug, or to /<locale>/journey/<id>.")
     }
     for (const field of ["prerequisites", "related"] as const) {
       for (const slug of page.frontmatter[field]) {

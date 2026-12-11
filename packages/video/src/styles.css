@@ -67,8 +67,8 @@
 .lv-node {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
+  gap: 8px;
+  padding: 0 8px;
   border: 1px solid;
   border-radius: var(--radius-md);
   background: var(--kind-tint);
@@ -80,8 +80,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--kind-ink);
@@ -92,18 +92,22 @@
 }
 .lv-node__label {
   display: block;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .lv-node__sublabel {
-  display: block;
+  display: -webkit-box;
   overflow: hidden;
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--muted-foreground);
   font-family: var(--font-mono);
   font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .lv-node__found {
   position: absolute;

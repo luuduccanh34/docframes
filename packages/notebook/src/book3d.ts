@@ -11,7 +11,7 @@ const BOARD = 0.08
 const RIM = 0.13
 const FOV = 26
 
-export type Cover = { title: string; question: string; object: (typeof COVER_OBJECTS)[number]; /** Printed on the hero. */ mark: string }
+export type Cover = { title: string; /** Left out: the name stands alone, larger. */ question?: string; object: (typeof COVER_OBJECTS)[number]; /** Printed on the hero. */ mark: string }
 export type Chapter = { title: string; color: string }
 export type Pose = { az: number; el: number; tx: number; ty: number; tz: number; /** Half of the area that must fit. */ hw: number; hh: number; /** Moves the picture, as a share of the window. */ sx: number; sy: number }
 export type PoseName = "cover" | "contents" | "turn" | "read" | "story"
@@ -84,10 +84,14 @@ export function createBook(canvas: HTMLCanvasElement, cover: Cover, chapters: Ch
       c.fillStyle = "rgba(0,0,0,0.10)"
       c.fillRect(46, 0, 7, c.canvas.height)
       c.fillStyle = tone().coverInk
-      c.font = `800 190px ${DISPLAY}`
-      c.fillText(cover.title, 112, 250)
+      const alone = !cover.question
+      c.font = `800 ${alone ? 270 : 190}px ${DISPLAY}`
+      // a long name still fits beside the edge
+      const wide = c.measureText(cover.title).width
+      if (wide > 800) c.font = `800 ${((alone ? 270 : 190) * 800) / wide}px ${DISPLAY}`
+      c.fillText(cover.title, 112, alone ? 330 : 250)
       c.font = `600 50px ${DISPLAY}`
-      wrap(c, cover.question, 640).forEach((line, i) => c.fillText(line, 118, 350 + i * 64))
+      if (cover.question) wrap(c, cover.question, 640).forEach((line, i) => c.fillText(line, 118, 350 + i * 64))
       drawObject(c, cover.object, cover.mark)
     })
 
@@ -119,8 +123,9 @@ export function createBook(canvas: HTMLCanvasElement, cover: Cover, chapters: Ch
   topL.receiveShadow = topR.receiveShadow = true
   front.add(topL)
   book.add(topR)
+  const tabStep = Math.min(0.78, (H - 1.3) / Math.max(1, chapters.length - 1))
   const tabs = chapters.map((chapter, i) => {
-    const m = k.add(book, k.box(0.9, 0.035, 0.62, 0.015), new THREE.MeshStandardMaterial({ color: chapter.color, roughness: 0.9 }), W - 0.06, 0.2, -H / 2 + 0.75 + i * 0.78)
+    const m = k.add(book, k.box(0.9, 0.035, Math.min(0.62, tabStep - 0.08), 0.015), new THREE.MeshStandardMaterial({ color: chapter.color, roughness: 0.9 }), W - 0.06, 0.2, -H / 2 + (tabStep < 0.78 ? 0.65 : 0.75) + i * tabStep)
     const n = k.sign(String(i + 1), 0.3, 0.3, solid.tabInk)
     n.rotation.x = -Math.PI / 2
     n.position.set(0.31, 0.022, 0)

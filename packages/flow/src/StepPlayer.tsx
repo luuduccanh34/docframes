@@ -247,7 +247,7 @@ export function StepPlayer({
 
           {data ? <DataView key={index} stage={data} diagram={diagram} className="docframes-player__data" /> : null}
 
-          {everyday ? (
+          {everyday?.breaks ? (
             <p className="docframes-player__breaks">
               <b>{m("analogyBreaks")}</b> {tr(everyday.breaks)}
             </p>

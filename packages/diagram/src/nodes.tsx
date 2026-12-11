@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties } from "react"
+import { Fragment, type CSSProperties } from "react"
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react"
 import { Check } from "lucide-react"
 import { Icon, iconForKind } from "@docframes/icons"
@@ -32,10 +32,11 @@ function Handles() {
   return (
     <>
       {sides.map(([id, position]) => (
-        <span key={id}>
+        // no wrapper element: even an empty one takes a flex gap from the text
+        <Fragment key={id}>
           <Handle id={`s-${id}`} type="source" position={position} isConnectable={false} />
           <Handle id={`t-${id}`} type="target" position={position} isConnectable={false} />
-        </span>
+        </Fragment>
       ))}
     </>
   )

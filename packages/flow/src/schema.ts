@@ -73,8 +73,8 @@ export const flowSchema = z
         labels: z.record(z.string(), localizedSchema),
         /** Icons by node id, from the catalog's "life" group. */
         icons: z.record(z.string(), iconNameSchema).optional(),
-        /** Where the comparison stops being true. Always shown. */
-        breaks: localizedSchema,
+        /** Last resort: what the comparison still gets wrong. Fix the comparison first. */
+        breaks: localizedSchema.optional(),
       })
       .strict()
       .optional(),

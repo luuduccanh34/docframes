@@ -99,6 +99,21 @@
   font-weight: 500;
 }
 
+/* Wide tables scroll inside themselves on a phone; the page never does. */
+@media (max-width: 40rem) {
+  .docframes-prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .docframes-prose :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+  .docframes-prose td > code {
+    overflow-wrap: normal;
+  }
+}
+
 /* ---------- callout ---------- */
 .docframes-callout {
   display: flex;

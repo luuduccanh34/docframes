@@ -69,7 +69,7 @@ data: {
 
 ## Everyday view
 
-`flow.everyday = { labels, icons?, breaks }` renames nodes and groups; `step.everyday = { label?, body }` retells the step. The reader gets a Technical / Everyday switch; `<StepPlayer id view="everyday" />` opens in that view. The technical name stays visible under each everyday name. Write it for every step, or not at all.
+`flow.everyday = { labels, icons?, breaks? }` renames nodes and groups; `step.everyday = { label?, body }` retells the step. The reader gets a Technical / Everyday switch; `<StepPlayer id view="everyday" />` opens in that view. The technical name stays visible under each everyday name. Write it for every step, or not at all.
 
 ## Version history
 

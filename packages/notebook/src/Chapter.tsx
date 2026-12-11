@@ -10,6 +10,7 @@ import { useT } from "@docframes/i18n/react"
 import { CLAIM_LEVELS } from "@docframes/tokens"
 import { Drawing, TinyDrawing } from "./Drawing"
 import { Figure, Frame } from "./figures"
+import { journeyAddress } from "./pages"
 import { At, Crate, Person } from "./iso"
 import type { Block, Chapter as ChapterData, Notebook } from "./schema"
 import { Sheet } from "./Sheet"
@@ -57,6 +58,12 @@ export function Chapter({ chapter, notebook, versions, go }: { chapter: ChapterD
         <div><h2>{m("notebookHero")}</h2><p>{text(b.hero)}</p><button type="button" className="ln-main ln-big" onClick={() => go(`/${chapter.id}/journey`)}>{m("notebookFollow", { name: tr(hero.name) })}</button></div>
       </div>
     )
+    if ("flows" in b) return <div key={i} className="ln-flows">{b.flows.map((f) => (
+      <button key={f.journey} type="button" onClick={() => go(journeyAddress(notebook, f.journey)!)}>
+        <svg viewBox="0 0 150 96" aria-hidden><path className="ln-belt" d="M6 78 H70 C92 78 92 42 114 42 H144" /><At x={66} y={46}><rect className="ln-mark" x="-18" y="-22" width="36" height="42" rx="5" /><text className="ln-mark-n" x="0" y="6">{hero.mark}</text></At></svg>
+        <span><strong>{tr(f.title)}</strong><span>{text(f.text)}</span><em>{m("notebookFlow")} <i aria-hidden>→</i></em></span>
+      </button>
+    ))}</div>
     if ("claims" in b) return <dl key={i} className="ln-labels">{CLAIM_LEVELS.map((k) => <div key={k}><dt><ClaimTag level={k} /></dt><dd>{m(CLAIM_MEANS[k])}</dd></div>)}</dl>
     if ("ways" in b) return <div key={i} className="ln-ways">{b.ways.map((w) => <button key={w.to} type="button" onClick={() => go(`/${w.to}`)}><strong>{tr(w.title)}</strong><span>{tr(w.text)}</span></button>)}</div>
     return <details key={i} className="ln-more"><summary>{tr(b.more.title)}</summary><div>{b.more.blocks.map(draw)}</div></details>

@@ -33,7 +33,7 @@ Complete examples: `apps/docs/src/visuals/spark/supermart.journey.ts` (batch, me
 | 11 failure | `fail`, `lamp`; the title starts with "Nếu" / "If" |
 | 13 sources | `claim` and `sources` of each `more` and of `profile` |
 | 14 sample rows | `parcels[].face` |
-| 16 where the metaphor is wrong | `{ limit: "..." }` in `more` |
+| 16 where the metaphor is wrong | fix the scene or say how it really works in `more`; `{ limit: "..." }` only for what cannot be fixed |
 | 17-18 situation and guess | `brief`, `guess` |
 | 19 parts | `tour` |
 | 20 facts | `meter`, `profile` |

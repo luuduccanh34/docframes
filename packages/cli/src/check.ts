@@ -5,6 +5,7 @@ import { LOCALES } from "@docframes/i18n"
 import { checkSite, type Finding, type SitePage } from "@docframes/content/check"
 import { parsePage, slugOf } from "@docframes/content/page"
 import { dataStages } from "@docframes/flow/data"
+import { refsOf } from "@docframes/notebook/validate"
 import type { Visuals } from "@docframes/flow/validate"
 import { bold, dim, green, red, yellow } from "./print"
 import { loadVisuals, validate } from "./validate"
@@ -53,6 +54,13 @@ export async function check(site: string, strict: boolean): Promise<number> {
       LOCALES,
     ),
   )
+  // pages a notebook holds
+  const slugs = new Set(pages.map((p) => p.slug))
+  for (const [id, { value, file }] of notebooks) {
+    for (const slug of refsOf(value).pages) {
+      if (!slugs.has(slug)) findings.push({ level: "error", path: `src/visuals/${file}`, message: `notebook "${id}" holds "${slug}", which is not a page.`, hint: "Use the page's slug, for example spark/what." })
+    }
+  }
   for (const [kind, map] of Object.entries({ diagram: diagrams, flow: flows, changes, journey: journeys, notebook: notebooks })) {
     for (const [id, { value, file }] of map) {
       if (/\bTODO\b/.test(JSON.stringify(value))) findings.push({ level: "error", path: `src/visuals/${file}`, message: `${kind} "${id}" still contains TODO.`, hint: "Write the content, or ask for the missing facts." })

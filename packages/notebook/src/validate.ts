@@ -1,10 +1,13 @@
 import { DocframesValidationError } from "@docframes/diagram/schema"
 import { closest, fromZod, type Issue } from "@docframes/diagram/validate"
 import type { Localized } from "@docframes/i18n"
-import { CHAPTER_PARTS, notebookSchema, type Block, type Chapter, type Drawing, type Figure, type Notebook, type NotebookInput, type StoryPage } from "./schema"
+import { journeysOf, leafOf } from "./pages"
+import { notebookSchema, type Block, type Chapter, type Drawing, type Figure, type Notebook, type NotebookInput, type StoryPage } from "./schema"
 
 const texts = (value: Localized): string[] => (typeof value === "string" ? [value] : [value.vi, value.en])
 const words = (value: Localized) => Math.max(...texts(value).map((x) => x.replace(/[`*]/g, "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length))
+
+export { addressOf, journeyAddress, journeysOf, leafOf } from "./pages"
 
 /** Typed helper for `*.notebook.ts` files. */
 export function defineNotebook(input: NotebookInput): Notebook {
@@ -27,9 +30,10 @@ export function defineNotebooks(notebooks: readonly Notebook[]): Record<string, 
 }
 
 /** Ids of other data files this notebook opens. A site passes only these to the page. */
-export function refsOf(notebook: Notebook): { journeys: string[]; changes: string[] } {
+export function refsOf(notebook: Notebook): { journeys: string[]; changes: string[]; pages: string[] } {
   return {
-    journeys: notebook.chapters.flatMap((c) => c.journey ?? []),
+    pages: notebook.chapters.flatMap((c) => c.pages ?? []),
+    journeys: notebook.chapters.flatMap(journeysOf),
     changes: notebook.chapters.flatMap((c) => c.blocks.flatMap((b) => (typeof b === "object" && "versions" in b ? b.versions : []))),
   }
 }
@@ -39,7 +43,7 @@ const has = <K extends string>(b: Block, key: K): b is Extract<Block, Record<K, 
 const figures = (c: Chapter): { figure: Figure; path: string }[] => c.blocks.flatMap((b, i) => (has(b, "figure") ? { figure: b.figure, path: `blocks[${i}].figure` } : []))
 
 /** Errors: the book would be incomplete, broken, or say something false. */
-export function checkNotebook(notebook: Notebook, known?: { journeys: readonly string[]; changes: readonly string[] }): Issue[] {
+export function checkNotebook(notebook: Notebook, known?: { journeys: readonly string[]; changes: readonly string[]; pages?: readonly string[] }): Issue[] {
   const { chapters, drawings } = notebook
   const issues: Issue[] = []
   const bad = (path: string, message: string, hint?: string) => void issues.push({ path, message, hint })
@@ -54,21 +58,35 @@ export function checkNotebook(notebook: Notebook, known?: { journeys: readonly s
   const ids = chapters.map((c) => c.id)
   if (ids.length > LIMITS.chapters) bad("chapters", `${ids.length} chapters; a notebook has at most ${LIMITS.chapters}.`, "Split it into two notebooks.")
   for (const part of ["intro", "overview", "architecture"] as const) if (!chapters.some((c) => c.part === part)) bad("chapters", `Missing the "${part}" chapter.`, "Cover, contents, intro, overview and architecture are always there.")
+  const slugs = chapters.flatMap((c) => c.pages ?? [])
   chapters.forEach((chapter, i) => {
     const path = `chapters[${i}]`
     if (ids.indexOf(chapter.id) !== i) bad(`${path}.id`, `Duplicate id "${chapter.id}".`)
     if (chapter.id === "contents") bad(`${path}.id`, '"contents" is the address of the contents page.', "Use another id.")
     if (chapter.part !== "deeper" && chapters.findIndex((c) => c.part === chapter.part) !== i) bad(`${path}.part`, `Two chapters are "${chapter.part}".`, 'Use part "deeper" for extra chapters.')
-    const before = chapters[i - 1]
-    if (before && CHAPTER_PARTS.indexOf(chapter.part) < CHAPTER_PARTS.indexOf(before.part)) bad(`${path}.part`, `"${chapter.part}" comes after "${before.part}".`, `The order is ${CHAPTER_PARTS.join(", ")}.`)
+    if (chapter.part === "intro" && i) bad(`${path}.part`, "The intro is not the first chapter.", "It explains how to read the book. The other chapters may come in the order that suits the topic.")
     if (chapter.before && need(`${path}.before`, chapter.before, ids, "chapter") && ids.indexOf(chapter.before) >= i) bad(`${path}.before`, `"${chapter.before}" does not come before this chapter.`)
 
+    const leaves = (chapter.pages ?? []).map(leafOf)
+    chapter.pages?.forEach((slug, j) => {
+      const at = `${path}.pages[${j}]`
+      if (known?.pages) need(at, slug, known.pages, "page")
+      if (slugs.indexOf(slug) !== slugs.lastIndexOf(slug)) bad(at, `"${slug}" is in the book twice.`, "Give it one place, and link to it from the other.")
+      else if (leaves.indexOf(leaves[j]!) !== j) bad(at, `Two pages of this chapter are called "${leaves[j]}".`, "The last part of the slug is the page's address. Rename one, or move it to another chapter.")
+      if (journeysOf(chapter).includes(leaves[j]!)) bad(at, `"${leaves[j]}" is also a journey of this chapter.`, "They would share an address. Rename one.")
+      if (leaves[j] === "story" || leaves[j] === "journey") bad(at, `"${leaves[j]}" is the address of the chapter's own ${leaves[j]}.`, "Rename the page.")
+    })
+
     if (chapter.story && chapter.part !== "overview") bad(`${path}.story`, "Only the overview can be read as a story.")
-    if (chapter.journey && chapter.part !== "data-flow") bad(`${path}.journey`, "Only the data flow chapter opens a 3D journey.")
-    if (chapter.journey && known) need(`${path}.journey`, chapter.journey, known.journeys, "journey")
+    const own = journeysOf(chapter)
+    if (own.length && chapter.part !== "data-flow") bad(`${path}.${chapter.journey ? "journey" : "journeys"}`, "Only the data flow chapter holds 3D journeys.", "Other chapters open them with { flows: [{ journey, title, text }] }.")
+    if (known) own.forEach((id) => need(`${path}.${id === chapter.journey ? "journey" : "journeys"}`, id, known.journeys, "journey"))
+    own.forEach((id, k) => own.indexOf(id) !== k && bad(`${path}.journeys`, `"${id}" is listed twice.`))
+    const cards = chapter.blocks.flatMap((b) => (has(b, "flows") ? b.flows.map((f) => f.journey) : []))
+    for (const id of chapter.journeys ?? []) if (!cards.includes(id)) bad(`${path}.blocks`, `Nothing on the page opens the journey "${id}".`, "Add { flows: [{ journey, title, text }] }.")
     if (chapter.journey && !chapter.blocks.some((b) => has(b, "hero"))) bad(`${path}.blocks`, "Nothing on the page opens the journey.", "Add { hero: \"who it is, and what to do\" }.")
     if (!chapter.journey && chapter.blocks.some((b) => has(b, "hero"))) bad(`${path}.blocks`, "{ hero } opens the 3D journey, but the chapter has none.", "Set journey to the id of a *.journey.ts file, or drop the block.")
-    if (chapter.part === "data-flow" && !chapter.journey && !figures(chapter).some(({ figure }) => figure.how === "steps" || figure.how === "run")) bad(path, "The data flow shows no data moving.", 'Set journey, or add a figure with how: "steps" or "run".')
+    if (chapter.part === "data-flow" && !own.length && !figures(chapter).some(({ figure }) => figure.how === "steps" || figure.how === "run")) bad(path, "The data flow shows no data moving.", 'Set journey, or add a figure with how: "steps" or "run".')
     if (chapter.part === "architecture" && !chapter.blocks.some((b) => has(b, "drawing"))) bad(`${path}.blocks`, "The architecture chapter has no drawing.", 'Add { drawing: "<id>" } and describe it in drawings.')
     if (chapter.part === "intro") {
       for (const [key, hint] of [["answers", "3 to 5 questions the reader can answer afterwards."], ["figure", "A figure to try at once, so the reader learns how to operate the book."], ["claims", "{ claims: true } explains the trust labels."], ["ways", "Two routes: from the start, and the ten-minute one."]] as const)
@@ -79,7 +97,8 @@ export function checkNotebook(notebook: Notebook, known?: { journeys: readonly s
       const at = `${path}.blocks[${j}]`
       if (has(b, "drawing")) need(`${at}.drawing`, b.drawing, drawings.map((d) => d.id), "drawing")
       if (has(b, "versions") && known) need(`${at}.versions`, b.versions, known.changes, "changes file")
-      if (has(b, "ways")) b.ways.forEach((w, k) => need(`${at}.ways[${k}].to`, w.to, chapters.flatMap((c) => (c.story ? [c.id, `${c.id}/story`] : [c.id])), "page"))
+      if (has(b, "flows")) b.flows.forEach((f, k) => need(`${at}.flows[${k}].journey`, f.journey, chapters.flatMap(journeysOf), "journey of this book"))
+      if (has(b, "ways")) b.ways.forEach((w, k) => need(`${at}.ways[${k}].to`, w.to, chapters.flatMap((c) => [c.id, ...(c.story ? [`${c.id}/story`] : []), ...(c.pages ?? []).map((x) => `${c.id}/${leafOf(x)}`)]), "page"))
       const tables = has(b, "table") ? [b.table] : has(b, "more") ? b.more.blocks.flatMap((x) => (typeof x === "object" && "table" in x ? x.table : [])) : []
       for (const table of tables) {
         if (table.rows.some((r) => r.length !== table.columns.length + 1)) bad(`${at}.table`, "A row does not match the columns.", "Each row is its name, then one cell per column.")
@@ -131,7 +150,6 @@ function checkStory(story: StoryPage[], path: string, notebook: Notebook, bad: B
   const last = story.at(-1)
   if (!last) return
   if (!last.rename) bad(`${path}[${story.length - 1}]`, "The last page does not give things their real names.", "Add rename: [{ old, real }].")
-  if (!last.breaks) bad(`${path}[${story.length - 1}]`, "The last page does not say where the picture is wrong.", "Add breaks.")
   const terms = [notebook.title, ...(last.rename ?? []).map((r) => r.real)].flatMap(texts)
   story.slice(0, -1).forEach((page, i) => {
     if (page.rename || page.breaks) bad(`${path}[${i}]`, "Real names come on the last page only.")
@@ -167,7 +185,7 @@ const wordsIn = (b: Block): number => {
   if ("columns" in b) return b.columns.reduce((n, c) => n + words(c.title) + c.items.reduce((m, x) => m + words(x), 0), 0)
   return 0
 }
-const isFigure = (b: Block) => has(b, "figure") || has(b, "drawing") || has(b, "versions") || has(b, "hero")
+const isFigure = (b: Block) => has(b, "figure") || has(b, "drawing") || has(b, "versions") || has(b, "hero") || has(b, "flows")
 
 /** Warnings: it works, but it is heavier than a notebook should be, or a number lacks its source. */
 export function adviseNotebook(notebook: Notebook): Issue[] {
@@ -182,7 +200,7 @@ export function adviseNotebook(notebook: Notebook): Issue[] {
     const n = words(chapter.summary)
     if (n < min || n > max) say(`${path}.summary`, `The summary has ${n} words.`, `Keep it between ${min} and ${max}.`)
     const at = chapter.blocks.flatMap((b, j) => (isFigure(b) ? [j] : []))
-    if (!at.length) say(`${path}.blocks`, "Nothing on this page can be operated.", "Every page has at least one figure.")
+    if (!at.length && !chapter.pages) say(`${path}.blocks`, "Nothing on this page can be operated.", "Every page has at least one figure.")
     let last = 0
     for (const j of at) {
       const between = chapter.blocks.slice(last, j).reduce((sum, b) => sum + wordsIn(b), 0)

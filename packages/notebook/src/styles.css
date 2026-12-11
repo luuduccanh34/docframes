@@ -4,24 +4,43 @@
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "@fontsource/be-vietnam-pro/700.css";
 
-/* Frame 2, the 3D notebook. Colours come from skin.ts as --ln-* variables, light and dark in one. */
+/* Frame 2, the 3D notebook. skin.ts gives both themes (--ln-day-*, --ln-night-*); the rules below pick one. */
 @keyframes ln-appear { from { opacity: 0; } }
 @keyframes ln-rise { from { opacity: 0; transform: translateY(10px); } }
-.dark .docframes-notebook { color-scheme: dark; }
-.docframes-notebook {
-  --ln-display: "Bricolage Grotesque Variable", sans-serif;
+/* a figure is a picture printed on light paper, so it takes the light colours in the dark theme too */
+.docframes-notebook, .dark .docframes-notebook .ln-figure {
+  --ln-cover-ink: var(--ln-day-cover-ink); --ln-hero: var(--ln-day-hero); --ln-hero-deep: var(--ln-day-hero-deep); --ln-hero-tint: var(--ln-day-hero-tint);
+  --ln-on-hero: var(--ln-day-on-hero); --ln-wood: var(--ln-day-wood); --ln-wood-dark: var(--ln-day-wood-dark); --ln-slip: var(--ln-day-slip);
+  --ln-slip-line: var(--ln-day-slip-line); --ln-idle: var(--ln-day-idle); --ln-bg: var(--ln-day-bg); --ln-paper: var(--ln-day-paper);
+  --ln-paper-edge: var(--ln-day-paper-edge); --ln-ink: var(--ln-day-ink); --ln-soft: var(--ln-day-soft); --ln-line: var(--ln-day-line);
+  --ln-fill: var(--ln-day-fill); --ln-press: var(--ln-day-press); --ln-cover: var(--ln-day-cover);
+}
+.dark .docframes-notebook {
+  color-scheme: dark;
+  --ln-cover-ink: var(--ln-night-cover-ink); --ln-hero: var(--ln-night-hero); --ln-hero-deep: var(--ln-night-hero-deep); --ln-hero-tint: var(--ln-night-hero-tint);
+  --ln-on-hero: var(--ln-night-on-hero); --ln-wood: var(--ln-night-wood); --ln-wood-dark: var(--ln-night-wood-dark); --ln-slip: var(--ln-night-slip);
+  --ln-slip-line: var(--ln-night-slip-line); --ln-idle: var(--ln-night-idle); --ln-bg: var(--ln-night-bg); --ln-paper: var(--ln-night-paper);
+  --ln-paper-edge: var(--ln-night-paper-edge); --ln-ink: var(--ln-night-ink); --ln-soft: var(--ln-night-soft); --ln-line: var(--ln-night-line);
+  --ln-fill: var(--ln-night-fill); --ln-press: var(--ln-night-press); --ln-cover: var(--ln-night-cover);
+}
+/* made from the colours above, so they are set again where those change */
+.docframes-notebook, .docframes-notebook .ln-figure {
   --ln-r: color-mix(in srgb, var(--ln-cover) 35%, var(--ln-white));
   --ln-main: var(--ln-ink); --ln-main-ink: var(--ln-paper);
+}
+.docframes-notebook {
+  --ln-display: "Bricolage Grotesque Variable", sans-serif;
   position: fixed; inset: 0; z-index: 60; overflow: hidden auto; overscroll-behavior: contain; color-scheme: light;
   background: var(--ln-bg); color: var(--ln-ink); font: 400 1.0625rem/1.7 "Be Vietnam Pro", sans-serif; -webkit-font-smoothing: antialiased;
 
-  :is(h1, h2, h3, p, ol, ul, dl, dd, figure, fieldset, table) { margin: 0; padding: 0; }
-  :is(h1, h2, h3) { font-family: var(--ln-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
-  button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
-  button:disabled { cursor: default; opacity: 0.4; }
+  /* content pages (.ln-body) are MDX with their own styles: the reset and the type below stay out of them */
+  :is(h1, h2, h3, p, ol, ul, dl, dd, figure, fieldset, table):where(:not(.ln-body *)) { margin: 0; padding: 0; }
+  :is(h1, h2, h3):where(:not(.ln-body *)) { font-family: var(--ln-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+  button:where(:not(.ln-body *)) { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+  button:disabled:where(:not(.ln-body *)) { cursor: default; opacity: 0.4; }
   :focus-visible { outline: 3px solid var(--ln-hero); outline-offset: 3px; border-radius: 6px; }
   h1:focus-visible, .ln-line:focus-visible { outline: none; }
-  code { font: 500 0.92em ui-monospace, Menlo, monospace; background: var(--ln-fill); padding: 0.1em 0.35em; border-radius: 5px; }
+  code:where(:not(.ln-body *)) { font: 500 0.92em ui-monospace, Menlo, monospace; background: var(--ln-fill); padding: 0.1em 0.35em; border-radius: 5px; }
   .ln-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ln-quiet { color: var(--ln-soft); font-size: 0.9375rem; }
   .ln-main, .ln-soft { display: inline-block; padding: 0.55rem 1.15rem; border-radius: 999px; font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }
@@ -59,6 +78,8 @@
   .ln-contents .ln-n { font: 700 1em var(--ln-display); color: var(--ln-soft); }
   .ln-contents .ln-title { font: 700 1.3em var(--ln-display); letter-spacing: -0.01em; }
   .ln-contents .ln-min { font-size: 0.875em; color: var(--ln-soft); }
+  .ln-contents [data-many] li button[data-item] { padding-block: 0.5em; } .ln-contents [data-many] .ln-title { font-size: 1.2em; } .ln-contents [data-many] .ln-n { font-size: 0.95em; }
+  .ln-summary[data-long] .ln-thumb { display: none; }
   .ln-contents .ln-left-foot { margin-top: auto; display: flex; align-items: center; gap: 1.4em; }
   .ln-contents .ln-right { justify-content: center; padding-left: 4em; }
   .ln-summary { animation: ln-appear 0.2s; }
@@ -77,29 +98,55 @@
   .ln-top button:hover:enabled { background: var(--ln-fill); }
   .ln-top .ln-where { color: var(--ln-soft); }
   .ln-top .ln-where i { font-style: normal; margin: 0 0.35em; opacity: 0.6; }
+  .ln-top .ln-where button { font-weight: 600; } .ln-top .ln-where button:hover { background: none; text-decoration: underline; text-underline-offset: 0.25em; }
   .ln-top nav { justify-self: end; display: flex; gap: 0.25rem; }
   .ln-top nav button { width: 2.5rem; height: 2.5rem; border-radius: 50%; font-size: 1.5rem; line-height: 1; padding-bottom: 0.2rem; }
   .ln-article { width: min(100% - 2.5rem, 41rem); margin: 0 auto; padding: clamp(2.5rem, 7vh, 5rem) 0 6rem; }
   .ln-article > * + * { margin-top: 1.5rem; }
   .ln-article h1 { font-size: clamp(2.125rem, 5vw, 3.25rem); margin-top: 0.75rem; }
-  .ln-article h2 { font-size: 1.625rem; margin-top: 3.25rem; }
-  .ln-article h2 + * { margin-top: 0.75rem; }
-  .ln-article h3 { font-size: 1.125rem; }
+  .ln-article h2:where(:not(.ln-body *)) { font-size: 1.625rem; margin-top: 3.25rem; }
+  .ln-article h2:where(:not(.ln-body *)) + * { margin-top: 0.75rem; }
+  .ln-article h3:where(:not(.ln-body *)) { font-size: 1.125rem; }
   .ln-article p, .ln-article li { text-wrap: pretty; }
   .ln-chapter { display: flex; align-items: center; gap: 0.6rem; font: 700 1.0625rem var(--ln-display); }
   .ln-chapter span { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 7px; background: var(--ln-tab); color: var(--ln-dark-ink); }
   .ln-lead { font-size: 1.1875rem; line-height: 1.65; }
+  /* ---- the pages a chapter holds */
+  .ln-pages { list-style: none; border-top: 1px solid var(--ln-line); }
+  .ln-pages li { border-bottom: 1px solid var(--ln-line); }
+  .ln-pages button { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1em 0.8em; padding: 0.42em 0; text-align: left; }
+  .ln-pages button:hover strong { text-decoration: underline; text-underline-offset: 0.25em; }
+  .ln-pages strong { font-weight: 600; flex: 1; } .ln-pages small { color: var(--ln-soft); }
+  .ln-pages[data-full] button { padding: 0.85rem 0; } .ln-pages[data-full] strong { font: 700 1.1875rem/1.35 var(--ln-display); }
+  .ln-pages span { flex-basis: 100%; color: var(--ln-soft); font-size: 0.9375rem; line-height: 1.55; }
+  /* a content page: the same paper and ink, room for wide diagrams. Text keeps its own measure. */
+  .ln-article[data-wide] { width: min(100% - 2.5rem, 54rem); --measure: 41rem; }
+  .ln-article[data-wide] > .ln-lead { max-width: var(--measure); color: var(--ln-soft); }
+  .ln-article[data-wide] > .ln-body { margin-top: 2.5rem; }
+  .ln-body {
+    --background: var(--ln-paper); --surface: var(--ln-paper); --surface-sunken: var(--ln-fill); --canvas: var(--ln-fill);
+    --foreground: var(--ln-ink); --muted-foreground: var(--ln-soft); --border: var(--ln-line); --border-strong: color-mix(in srgb, var(--ln-soft) 45%, var(--ln-line));
+    font-size: 1.0625rem; line-height: 1.75;
+  }
+  .ln-body > :is(h2, h3) { font-family: var(--ln-display); font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+  .ln-body > h2 { font-size: 1.625rem; line-height: 1.2; } .ln-body > h3 { font-size: 1.25rem; }
   .ln-answers { list-style: none; border-top: 1px solid var(--ln-line); }
   .ln-answers li { padding: 0.65rem 0; border-bottom: 1px solid var(--ln-line); font-weight: 500; }
   .ln-labels div { display: grid; grid-template-columns: 11rem 1fr; gap: 0.5rem 1rem; padding: 0.5rem 0; align-items: baseline; }
-  .docframes-claim { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.12rem 0.6rem; border: 0; border-radius: 999px; background: var(--ln-fill); color: var(--ln-ink); font: 600 0.8125rem/1.5 "Be Vietnam Pro", sans-serif; white-space: nowrap; vertical-align: 0.08em; }
+  .docframes-claim:where(:not(.ln-body *)) { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.12rem 0.6rem; border: 0; border-radius: 999px; background: var(--ln-fill); color: var(--ln-ink); font: 600 0.8125rem/1.5 "Be Vietnam Pro", sans-serif; white-space: nowrap; vertical-align: 0.08em; }
   .ln-figure .docframes-claim, .ln-card .docframes-claim { background: var(--ln-paper); }
-  .docframes-sources { margin-top: 0.4rem; font-size: 0.875rem; color: var(--ln-soft); } .docframes-sources a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
-  .ln-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .docframes-sources:where(:not(.ln-body *)) { margin-top: 0.4rem; font-size: 0.875rem; color: var(--ln-soft); } .docframes-sources a:where(:not(.ln-body *)) { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .ln-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
   .ln-ways button { text-align: left; padding: 1.1rem 1.25rem; border-radius: 14px; background: var(--ln-fill); }
   .ln-ways button:hover { background: var(--ln-press); }
   .ln-ways strong { display: block; font: 700 1.1875rem var(--ln-display); }
   .ln-ways span { font-size: 0.9375rem; color: var(--ln-soft); }
+  .ln-flows { display: grid; gap: 1rem; margin-block: 2rem; }
+  .ln-flows button { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.5rem; align-items: center; width: 100%; padding: 1.25rem 1.5rem; border-radius: 18px; background: var(--ln-fill); text-align: left; }
+  .ln-flows button:hover { background: var(--ln-press); } .ln-flows button:hover em { text-decoration: underline; text-underline-offset: 0.25em; }
+  .ln-flows svg { width: 100%; } .ln-flows .ln-mark-n { font-size: 20px; }
+  .ln-flows strong { display: block; font: 700 1.25rem/1.3 var(--ln-display); } .ln-flows span span { display: block; margin-top: 0.35rem; color: var(--ln-soft); font-size: 0.9375rem; line-height: 1.6; }
+  .ln-flows em { display: block; margin-top: 0.6rem; font-style: normal; font-weight: 700; } .ln-flows em i { font-style: normal; }
   .ln-two { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
   .ln-list { padding-left: 1.2rem; } ul.ln-list { list-style: disc; } ol.ln-list { list-style: decimal; }
   .ln-two li { margin-top: 0.4rem; }
@@ -126,7 +173,8 @@
   .ln-story-link strong { display: block; font: 700 1.25rem var(--ln-display); color: var(--ln-ink); }
 
   /* ---- figures */
-  .ln-figure { margin-block: 2rem; padding: 1.4rem 1.5rem 1.25rem; border-radius: 18px; background: var(--ln-fill); }
+  /* a figure is a picture printed on light paper: people, boxes and slips stay readable when the page is dark */
+  .ln-figure { color-scheme: light; margin-block: 2rem; padding: 1.4rem 1.5rem 1.25rem; border-radius: 18px; background: var(--ln-fill); color: var(--ln-ink); }
   .ln-figure figcaption { font: 700 1.25rem/1.3 var(--ln-display); }
   .ln-stage svg { display: block; width: 100%; height: auto; margin-top: 1rem; overflow: visible; }
   .ln-stage svg text { font: 600 15px "Be Vietnam Pro", sans-serif; fill: var(--ln-ink); text-anchor: middle; }
@@ -135,7 +183,8 @@
   .ln-says .ln-real { color: var(--ln-soft); }
   .ln-note { font-size: 0.875rem; color: var(--ln-soft); margin-top: 0.5rem; }
   .ln-slider { display: flex; align-items: center; gap: 1rem; font-weight: 600; font-size: 0.9375rem; }
-  .ln-slider input { flex: 1; min-width: 0; height: 1.75rem; accent-color: var(--ln-hero); cursor: pointer; }
+  /* drawn by hand: Safari ignores accent-color here and leaves a white knob on white */
+  .ln-slider input { flex: 1; min-width: 0; height: 1.75rem; margin: 0; appearance: none; background: none; cursor: pointer; }
   .ln-slider output { min-width: 1.2ch; font: 800 1.5rem var(--ln-display); }
   .ln-switch { border: 0; display: inline-flex; padding: 0.25rem; border-radius: 999px; background: var(--ln-paper); }
   .ln-switch label { cursor: pointer; }
@@ -243,7 +292,7 @@
     .ln-lead { font-size: 1.0625rem; }
     .ln-figure { margin-inline: -0.75rem; padding: 1.15rem 1rem; border-radius: 14px; }
     .ln-stage svg text { font-size: 19px; } .ln-stage svg .ln-sign-n { font-size: 15px; }
-    .ln-two, .ln-ways { grid-template-columns: 1fr; gap: 1rem; } .ln-labels div { grid-template-columns: 1fr; gap: 0.2rem; }
+    .ln-two, .ln-ways { grid-template-columns: 1fr; gap: 1rem; } .ln-flows button { grid-template-columns: 1fr; gap: 0.75rem; padding: 1.1rem 1.15rem; } .ln-flows svg { width: 8rem; } .ln-labels div { grid-template-columns: 1fr; gap: 0.2rem; }
     .ln-steps ol { display: none; }
     .ln-story-link { gap: 0.75rem; padding: 0.75rem; } .ln-story-link svg { width: 6rem; }
     .ln-hero-row { grid-template-columns: 1fr; gap: 1.5rem; }
@@ -264,3 +313,9 @@
   &[data-flat] > .ln-contents { position: relative; width: min(100%, 72rem); margin: 0 auto; min-height: 100dvh; background: var(--ln-paper); }
   &[data-flat] .ln-say { position: static; translate: none; width: min(100% - 2.5rem, 36rem); margin: 6rem auto 3rem; }
 }
+
+/* Not nested: Safari 17.4 drops every nested rule after one it does not know, such as ::-moz-*. */
+.docframes-notebook .ln-slider input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--ln-idle); }
+.docframes-notebook .ln-slider input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -8px; border: 3px solid var(--ln-paper); border-radius: 50%; background: var(--ln-hero); }
+.docframes-notebook .ln-slider input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--ln-idle); }
+.docframes-notebook .ln-slider input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid var(--ln-paper); border-radius: 50%; background: var(--ln-hero); }

@@ -46,3 +46,12 @@ export function parsePage(raw: string): ParsedPage {
   if (parsed.success) return { ok: true, frontmatter: parsed.data, body: content }
   return { ok: false, problems: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) }
 }
+
+/**
+ * MDX drops up to two leading spaces from every line inside a JSX expression, so code passed as
+ * code={`...`} loses its indentation (Python then no longer runs). Pad those lines by the same two
+ * spaces before compiling. Fenced blocks are left alone: MDX does not touch them.
+ */
+export function keepIndent(body: string): string {
+  return body.replace(/^(```+)[^\n]*\n[\s\S]*?^\1[^\n]*$|=\{`(?:\\[\s\S]|[^`\\])*`\}/gm, (found) => (found.startsWith("```") ? found : found.replace(/\n/g, "\n  ")))
+}

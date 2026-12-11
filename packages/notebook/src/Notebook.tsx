@@ -1,19 +1,20 @@
 "use client"
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react"
 import type { JourneyData } from "@docframes/journey"
 import { t, type Localized } from "@docframes/i18n"
 import { useT } from "@docframes/i18n/react"
 import type { Book } from "./book3d"
 import { Chapter, Thumb, type Versions } from "./Chapter"
 import type { Chapter as ChapterData, Notebook as NotebookData, StoryPage } from "./schema"
+import { addressOf, journeyAddress, journeysOf, leafOf, stopsOf } from "./pages"
 import { cssVars, DISPLAY, TAB, toneOf } from "./skin"
 import type { Story } from "./story3d"
 import "./styles.css"
 
 const Journey = lazy(() => import("@docframes/journey").then((x) => ({ default: x.Journey })))
 
-type View = { at: "cover" } | { at: "contents" } | { at: "page"; i: number } | { at: "story"; i: number; n: number } | { at: "journey"; i: number }
+type View = { at: "cover" } | { at: "contents" } | { at: "page"; i: number; /** A content page of the chapter; left out: the chapter itself. */ slug?: string } | { at: "story"; i: number; n: number } | { at: "journey"; i: number; id: string }
 /** Which chapter a view belongs to; -1 is the contents, -2 the cover. */
 const place = (v: View) => ("i" in v ? v.i : v.at === "contents" ? -1 : -2)
 
@@ -26,9 +27,16 @@ function parse(chapters: ChapterData[], rest: string): View {
   const chapter = chapters[i]
   if (!chapter) return { at: "cover" }
   if (b === "story" && chapter.story) return { at: "story", i, n: Math.min(chapter.story.length, Math.max(1, Number(new URLSearchParams(search).get("page")) || 1)) - 1 }
-  if (b === "journey" && chapter.journey) return { at: "journey", i }
-  return { at: "page", i }
+  // "/data-flow/journey" keeps working when a chapter grows from one journey to several
+  const id = b === "journey" ? journeysOf(chapter)[0] : journeysOf(chapter).find((x) => x === b)
+  if (id) return { at: "journey", i, id }
+  return { at: "page", i, slug: chapter.pages?.find((x) => leafOf(x) === b) }
 }
+const same = (a: View, b: View) => JSON.stringify(a) === JSON.stringify(b)
+
+/** A page of the site's content folder, already rendered. */
+export type ContentPage = { title: string; description?: string; body: ReactNode }
+type Pages = Record<string, ContentPage>
 
 type Marks = { last?: string; read: string[] }
 type Change = (m: Marks) => Marks
@@ -50,10 +58,12 @@ type Props = {
   home?: string
   journeys?: Record<string, JourneyData>
   versions?: Versions
+  /** By slug: every page that `chapters[].pages` names. */
+  pages?: Pages
 }
 
 /** A whole doc set as one book. The 3D book shows up between pages; what is read is plain HTML. */
-export function Notebook({ notebook, base, path = "", home, journeys = {}, versions = {} }: Props) {
+export function Notebook({ notebook, base, path = "", home, journeys = {}, versions = {}, pages = {} }: Props) {
   const { tr, m, locale } = useT()
   const { chapters, cover, hero } = notebook
   const name = m("notebookName", { title: tr(notebook.title) })
@@ -71,6 +81,8 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
   const now = useRef(view)
   const queue = useRef(Promise.resolve())
   const focusNext = useRef(false)
+  /** The page a journey was opened from; leaving the journey leads back there. */
+  const from = useRef<string | null>(null)
   const key = `docframes-notebook-${notebook.id}`
 
   const pages3d = useMemo(() => chapters.map((c) => ({ title: t(c.title, locale), color: TAB[c.part] })), [chapters, locale])
@@ -111,6 +123,11 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
       await Promise.all([turning, b.move({ pose: to.at === "contents" ? "contents" : "turn", pos: thickness(j) }, to.at === "contents" ? 620 : 400)])
       b.show(target)
     }
+    // the next page of the same chapter
+    else if (from.at === "page" && to.at === "page" && from.slug !== to.slug) {
+      const order = [undefined, ...(chapters[i]!.pages ?? [])]
+      await b.turn(order.indexOf(to.slug) > order.indexOf(from.slug) ? 1 : -1, 1, undefined, 520)
+    }
     if (to.at === "story") {
       b.show()
       await b.move({ pose: "story", pos: 0.5 }, 500)
@@ -142,7 +159,7 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
   }, [base, here, moveTo])
   useEffect(() => {
     // "back" may also leave the notebook: that is the site's business
-    const onPop = () => void ((location.pathname === base || location.pathname.startsWith(`${base}/`)) && moveTo(here()))
+    const onPop = () => void ((location.pathname === base || location.pathname.startsWith(`${base}/`)) && !same(here(), now.current) && moveTo(here()))
     addEventListener("popstate", onPop)
     return () => removeEventListener("popstate", onPop)
   }, [base, here, moveTo])
@@ -161,7 +178,7 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
     void Promise.all([import("./book3d"), import("./story3d"), document.fonts.load(`800 40px ${DISPLAY}`, letters), document.fonts.load(`600 40px ${DISPLAY}`, letters)])
       .then(([{ createBook }, { createStory }]) => {
         if (gone) return
-        const b = createBook(canvas.current!, { title: say(notebook.title), question: say(cover.question), object: cover.object, mark: hero.mark }, pages3d, (dark) => toneOf(cover.color, dark))
+        const b = createBook(canvas.current!, { title: say(notebook.title), question: cover.question && say(cover.question), object: cover.object, mark: hero.mark }, pages3d, (dark) => toneOf(cover.color, dark))
         book.current = b
         pop.current = createStory(b, say)
         // a direct link shows its page at once
@@ -210,7 +227,7 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
     const hurry = () => void (moving && book.current?.rush())
     const onKey = (e: KeyboardEvent) => {
       if (moving) return hurry()
-      const busy = e.target instanceof Element && e.target.closest("input, textarea, [role=button]")
+      const busy = e.target instanceof Element && (e.target.closest("input, textarea, [role=button], .ln-body") || root.current!.querySelector("[data-expanded]"))
       if (view.at === "story") {
         if (e.key === "ArrowRight") return turnStory(1)
         if (e.key === "ArrowLeft") return turnStory(-1)
@@ -232,36 +249,49 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
 
   useEffect(() => {
     const page = "i" in view ? chapters[view.i]! : undefined
-    document.title = page ? `${t(page.title, locale)} · ${name}` : name
+    const slug = view.at === "page" ? view.slug : undefined
+    document.title = page ? `${slug ? pages[slug]!.title : t(page.title, locale)} · ${name}` : name
     if (view.at === "page") {
       root.current!.scrollTop = 0
-      mark((was) => ({ ...was, last: page!.id }))
+      from.current = slug ? `${page!.id}/${leafOf(slug)}` : page!.id
+      mark((was) => ({ ...was, last: slug ? `${page!.id}/${leafOf(slug)}` : page!.id }))
     }
     if (focusNext.current) root.current!.querySelector<HTMLElement>("[data-focus]")?.focus({ preventScroll: true })
-  }, [view, mark, chapters, locale, name])
+  }, [view, mark, chapters, pages, locale, name])
 
-  const last = chapters.find((c) => c.id === marks.last)
+  const last = stopsOf(notebook).find((s) => s.key === marks.last)
+  // content pages are written for the site too: what they link to opens inside the book when the book holds it
+  const onLink = (e: MouseEvent) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>(".ln-body a[href]")
+    if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const [, , ...rest] = a.pathname.split("/")
+    const to = rest[0] === "journey" && rest[1] ? journeyAddress(notebook, rest[1]) : addressOf(notebook, rest.join("/"))
+    if (!to) return
+    e.preventDefault()
+    e.stopPropagation()
+    go(to)
+  }
   const common: Common = { "data-moving": moving || undefined, inert: moving }
-  const journey = view.at === "journey" ? journeys[chapter!.journey!] : undefined
+  const journey = view.at === "journey" ? journeys[view.id] : undefined
   return (
     <>
-      <div className="docframes-notebook" ref={root} data-view={view.at} data-busy={moving || undefined} data-flat={flat || undefined} style={cssVars(cover.color) as CSSProperties}>
+      <div className="docframes-notebook" ref={root} data-view={view.at} data-busy={moving || undefined} data-flat={flat || undefined} style={cssVars(cover.color) as CSSProperties} onClickCapture={onLink}>
         <canvas ref={canvas} className="ln-book" data-ready={ready || undefined} aria-hidden />
         {view.at === "cover" ? (
           <div className="ln-cover" {...common} onClick={() => go("/contents")}>
             {home ? <a className="ln-leave" href={home} onClick={(e) => e.stopPropagation()}><span aria-hidden>←</span> {m("journeyHome")}</a> : null}
-            <div className="ln-cover-words"><h1>{name}</h1><p>{tr(cover.question)}</p></div>
+            <div className="ln-cover-words"><h1>{name}</h1>{cover.question ? <p>{tr(cover.question)}</p> : null}</div>
             <div className="ln-cover-actions" onClick={(e) => e.stopPropagation()}>
               <button type="button" className="ln-main ln-big" data-focus onClick={() => go("/contents")}>{m("notebookOpen")}</button>
-              {last ? <button type="button" className="ln-soft ln-big" onClick={() => go(`/${last.id}`)}>{m("notebookResume", { title: tr(last.title) })}</button> : null}
+              {last ? <button type="button" className="ln-soft ln-big" onClick={() => go(`/${last.key}`)}>{m("notebookResume", { title: last.slug ? pages[last.slug]!.title : tr(chapters[last.i]!.title) })}</button> : null}
             </div>
           </div>
         ) : null}
-        {view.at === "contents" ? <Contents {...{ notebook, go, marks, spread, common, book, ready }} /> : null}
-        {view.at === "page" ? <Reading key={view.i} {...{ notebook, name, go, common, mark, versions, root }} i={view.i} /> : null}
+        {view.at === "contents" ? <Contents {...{ notebook, pages, go, marks, spread, common, book, ready }} /> : null}
+        {view.at === "page" ? <Reading key={view.slug ?? view.i} {...{ notebook, pages, name, go, common, mark, versions, root }} i={view.i} slug={view.slug} /> : null}
         {view.at === "story" ? <StoryView {...{ notebook, go, common, turnStory, flat }} i={view.i} n={view.n} /> : null}
       </div>
-      {journey ? <Suspense fallback={null}><Journey journey={journey} home={`${base}/${chapter!.id}`} /></Suspense> : null}
+      {journey ? <Suspense fallback={null}><Journey journey={journey} home={`${base}/${from.current ?? chapter!.id}`} /></Suspense> : null}
     </>
   )
 }
@@ -269,13 +299,13 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
 type Common = { "data-moving": true | undefined; inert: boolean }
 type Go = (path: string) => void
 
-function Contents({ notebook, go, marks, spread, common, book, ready }: { notebook: NotebookData; ready: boolean; go: Go; marks: Marks; spread: CSSProperties; common: Common; book: { current: Book | null } }) {
+function Contents({ notebook, pages, go, marks, spread, common, book, ready }: { notebook: NotebookData; pages: Pages; ready: boolean; go: Go; marks: Marks; spread: CSSProperties; common: Common; book: { current: Book | null } }) {
   const { tr, m } = useT()
   const { chapters } = notebook
   const list = useRef<HTMLOListElement>(null)
   const [picked, setPicked] = useState<number | null>(null)
   // until the reader picks one: the chapter they were in, else the first
-  const i = picked ?? Math.max(0, chapters.findIndex((c) => c.id === marks.last))
+  const i = picked ?? Math.max(0, chapters.findIndex((c) => c.id === marks.last?.split("/")[0]))
   const chapter = chapters[i]!
   const pick = (n: number) => {
     const next = (n + chapters.length) % chapters.length
@@ -287,13 +317,22 @@ function Contents({ notebook, go, marks, spread, common, book, ready }: { notebo
     b?.mark(i)
     return () => b?.mark(-1)
   }, [i, book, ready])
+  const stops = stopsOf(notebook)
+  const state = (c: ChapterData) => {
+    const all = stops.filter((s) => chapters[s.i] === c)
+    const done = all.filter((s) => marks.read.includes(s.key)).length
+    if (done === all.length) return m("notebookRead")
+    if (done && all.length > 1) return m("notebookReadSome", { n: done, total: all.length })
+    return marks.last?.split("/")[0] === c.id ? m("notebookReading") : m("notebookMinutes", { n: c.minutes })
+  }
   const summary = (c: ChapterData) => (
-    <div className="ln-summary" key={c.id}>
+    <div className="ln-summary" key={c.id} data-long={(c.pages?.length ?? 0) > 3 || undefined}>
       <Thumb chapter={c} notebook={notebook} />
       <h2>{tr(c.title)}</h2>
       <p className="ln-asks">{tr(c.asks)}</p>
       <p>{tr(c.summary)}</p>
       {c.before ? <p className="ln-quiet">{m("notebookBefore", { title: tr(chapters.find((x) => x.id === c.before)!.title) })}</p> : null}
+      {c.pages ? <PageList {...{ chapter: c, pages, go, read: marks.read }} /> : null}
       <button type="button" className="ln-main" onClick={() => go(`/${c.id}`)}>{m("notebookOpenPage")}</button>
     </div>
   )
@@ -301,7 +340,7 @@ function Contents({ notebook, go, marks, spread, common, book, ready }: { notebo
     <div className="ln-contents" style={spread} {...common}>
       <section className="ln-left">
         <h1>{m("notebookContents")}</h1>
-        <ol ref={list} onKeyDown={(e) => {
+        <ol ref={list} data-many={chapters.length > 7 || undefined} onKeyDown={(e) => {
           if (!(e.target as HTMLElement).dataset.item) return
           if (e.key === "ArrowDown") (e.preventDefault(), pick(i + 1))
           if (e.key === "ArrowUp") (e.preventDefault(), pick(i - 1))
@@ -311,7 +350,7 @@ function Contents({ notebook, go, marks, spread, common, book, ready }: { notebo
             <li key={c.id} data-on={n === i || undefined} style={{ "--ln-tab": TAB[c.part] } as CSSProperties}>
               <button type="button" data-item={n} data-focus={n === i || undefined} tabIndex={n === i ? 0 : -1} aria-current={n === i || undefined} onClick={() => setPicked(n)} onDoubleClick={() => go(`/${c.id}`)}>
                 <span className="ln-n">{n + 1}</span><span className="ln-title">{tr(c.title)}</span>
-                <span className="ln-min">{marks.read.includes(c.id) ? m("notebookRead") : marks.last === c.id ? m("notebookReading") : m("notebookMinutes", { n: c.minutes })}</span>
+                <span className="ln-min">{state(c)}</span>
               </button>
               {n === i ? <div className="ln-under">{summary(c)}</div> : null}
             </li>
@@ -324,38 +363,74 @@ function Contents({ notebook, go, marks, spread, common, book, ready }: { notebo
   )
 }
 
-function Reading({ notebook, name, i, go, common, mark, versions, root }: { notebook: NotebookData; name: string; i: number; go: Go; common: Common; mark(change: Change): void; versions: Versions; root: { current: HTMLDivElement | null } }) {
+/** The content pages of a chapter. One click opens one: their names already say what is inside. */
+function PageList({ chapter, pages, go, read = [], full }: { chapter: ChapterData; pages: Pages; go: Go; read?: string[]; full?: boolean }) {
+  const { m } = useT()
+  return (
+    <ul className="ln-pages" data-full={full || undefined}>
+      {chapter.pages!.map((slug) => {
+        const key = `${chapter.id}/${leafOf(slug)}`
+        const page = pages[slug]!
+        return (
+          <li key={slug}>
+            <button type="button" onClick={() => go(`/${key}`)}>
+              <strong>{page.title}</strong>{read.includes(key) ? <small>{m("notebookRead")}</small> : null}
+              {full && page.description ? <span>{page.description}</span> : null}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Reading({ notebook, pages, name, i, slug, go, common, mark, versions, root }: { notebook: NotebookData; pages: Pages; name: string; i: number; slug?: string; go: Go; common: Common; mark(change: Change): void; versions: Versions; root: { current: HTMLDivElement | null } }) {
   const { tr, m } = useT()
   const { chapters } = notebook
   const chapter = chapters[i]!
-  const [prev, next] = [chapters[i - 1], chapters[i + 1]]
+  const page = slug ? pages[slug] : undefined
+  const stops = stopsOf(notebook)
+  const at = stops.findIndex((s) => s.i === i && s.slug === slug)
+  const key = stops[at]!.key
+  const [prev, next] = [stops[at - 1], stops[at + 1]]
+  const title = (s: (typeof stops)[number]) => (s.slug ? pages[s.slug]!.title : tr(chapters[s.i]!.title))
   const foot = useRef<HTMLElement>(null)
   // read = scrolled to the last sentence
   useEffect(() => {
     const seen = new IntersectionObserver(([e]) => {
-      if (e!.isIntersecting && root.current!.scrollTop > 40) mark((was) => (was.read.includes(chapter.id) ? was : { ...was, read: [...was.read, chapter.id] }))
+      if (e!.isIntersecting && root.current!.scrollTop > 40) mark((was) => (was.read.includes(key) ? was : { ...was, read: [...was.read, key] }))
     })
     seen.observe(foot.current!)
     return () => seen.disconnect()
-  }, [chapter.id, mark, root])
+  }, [key, mark, root])
   return (
     <div className="ln-reading" {...common} style={{ "--ln-tab": TAB[chapter.part] } as CSSProperties}>
       <header className="ln-top">
         <button type="button" onClick={() => go("/contents")}><span aria-hidden>←</span> {m("notebookContents")}</button>
-        <span className="ln-where">{name} <i aria-hidden>/</i> {tr(chapter.title)}</span>
+        <span className="ln-where">{name} <i aria-hidden>/</i> {page ? <button type="button" onClick={() => go(`/${chapter.id}`)}>{tr(chapter.title)}</button> : tr(chapter.title)}</span>
         <nav aria-label={m("notebookPager")}>
-          <button type="button" disabled={!prev} aria-label={prev ? m("notebookPrev", { title: tr(prev.title) }) : m("notebookNoPrev")} onClick={() => go(`/${prev!.id}`)}>‹</button>
-          <button type="button" disabled={!next} aria-label={next ? m("notebookNext", { title: tr(next.title) }) : m("notebookNoNext")} onClick={() => go(`/${next!.id}`)}>›</button>
+          <button type="button" disabled={!prev} aria-label={prev ? m("notebookPrev", { title: title(prev) }) : m("notebookNoPrev")} onClick={() => go(`/${prev!.key}`)}>‹</button>
+          <button type="button" disabled={!next} aria-label={next ? m("notebookNext", { title: title(next) }) : m("notebookNoNext")} onClick={() => go(`/${next!.key}`)}>›</button>
         </nav>
       </header>
-      <article className="ln-article">
+      <article className="ln-article" data-wide={page ? true : undefined}>
         <p className="ln-chapter"><span>{i + 1}</span>{tr(chapter.title)}</p>
-        <h1 tabIndex={-1} data-focus>{tr(chapter.asks)}</h1>
-        <Chapter {...{ chapter, notebook, versions, go }} />
+        <h1 tabIndex={-1} data-focus>{page ? page.title : tr(chapter.asks)}</h1>
+        {page ? (
+          <>
+            {page.description ? <p className="ln-lead">{page.description}</p> : null}
+            <div className="ln-body docframes-prose">{page.body}</div>
+          </>
+        ) : (
+          <>
+            <Chapter {...{ chapter, notebook, versions, go }} />
+            {chapter.pages ? <><h2>{m("notebookMore")}</h2><PageList {...{ chapter, pages, go }} full /></> : null}
+          </>
+        )}
         <footer ref={foot}>
-          <p className="ln-close">{tr(chapter.close)}</p>
+          {page ? null : <p className="ln-close">{tr(chapter.close)}</p>}
           <div>
-            {next ? <button type="button" className="ln-main ln-big" onClick={() => go(`/${next.id}`)}>{m("notebookNext", { title: tr(next.title) })}</button> : null}
+            {next ? <button type="button" className="ln-main ln-big" onClick={() => go(`/${next.key}`)}>{m("notebookNext", { title: title(next) })}</button> : null}
             <button type="button" className="ln-soft ln-big" onClick={() => go("/contents")}>{m("notebookToContents")}</button>
           </div>
         </footer>
@@ -370,7 +445,7 @@ function StoryView({ notebook, i, n, go, common, turnStory, flat }: { notebook: 
   const story = chapter.story!
   const page = story[n]!
   const last = n === story.length - 1
-  const after = notebook.chapters.find((c) => c.part === "architecture")!
+  const after = (notebook.chapters[i + 1] ?? notebook.chapters.find((c) => c.part === "architecture"))!
   const start = useRef<[number, number] | null>(null)
   const picture = m("notebookStoryPicture", { alt: tr(page.alt) })
   return (

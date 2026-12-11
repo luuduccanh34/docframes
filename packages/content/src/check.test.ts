@@ -1,6 +1,8 @@
+import * as runtime from "react/jsx-runtime"
+import { evaluate } from "@mdx-js/mdx"
 import { describe, expect, it } from "vitest"
 import { checkSite, type SitePage, type SiteVisuals } from "./check"
-import { PARTS, parsePage, type Part } from "./page"
+import { keepIndent, PARTS, parsePage, type Part } from "./page"
 
 const visuals: SiteVisuals = { diagrams: ["sys"], changes: ["vers"], flows: { job: { dataSteps: 3, everyday: true }, plain: { dataSteps: 0, everyday: false } } }
 const good: Record<Part, string> = {
@@ -57,5 +59,34 @@ describe("parsePage", () => {
   it("wants topic and part together", () => {
     expect(parsePage("---\ntitle: A\nsection: s\ntopic: t\n---\n").ok).toBe(false)
     expect(parsePage("---\ntitle: A\nsection: s\ntopic: t\npart: what\n---\n").ok).toBe(true)
+  })
+})
+
+describe("code in MDX", () => {
+  it("keeps the indentation of code given as a prop", async () => {
+    const code = "def f():\n  a = 1\n    b = 2\n c\n\nend"
+    const seen: string[] = []
+    const { default: Content } = await evaluate(keepIndent(`<CodeBlock code={\`${code}\`} />\n\n\`\`\`py\n  x={\`1\n  2\`}\n\`\`\`\n`), runtime)
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk)
+      const props = (node as { props?: { code?: string; children?: unknown } } | null)?.props
+      if (typeof props?.code === "string") seen.push(props.code)
+      if (typeof props?.children === "string") seen.push(props.children)
+      else if (props?.children) walk(props.children)
+    }
+    walk(Content({ components: { CodeBlock: () => null } }))
+    expect(seen[0]).toBe(code)
+    expect(seen).toContain("  x={`1\n  2`}\n")
+  })
+})
+
+describe("links to a journey", () => {
+  const links = (href: string) => {
+    const pages = PARTS.map((part) => page(part, part === "what" ? `${good.what}\n[flow](${href})` : good[part]))
+    return checkSite(pages, { ...visuals, journeys: ["ride"] } as SiteVisuals, ["vi"]).filter((found) => JSON.stringify(found).includes(href))
+  }
+  it("accepts a journey that exists and refuses one that does not", () => {
+    expect(links("/vi/journey/ride")).toEqual([])
+    expect(links("/vi/journey/none")).toHaveLength(1)
   })
 })

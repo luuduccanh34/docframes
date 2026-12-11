@@ -9,7 +9,7 @@ import rehypeSlug from "rehype-slug"
 import remarkGfm from "remark-gfm"
 import { z } from "zod"
 import { LOCALES, message, t, type Locale } from "@docframes/i18n"
-import { PARTS, parsePage, slugOf, type Frontmatter } from "./page"
+import { keepIndent, PARTS, parsePage, slugOf, type Frontmatter } from "./page"
 
 export { PARTS, frontmatterSchema, type Frontmatter, type Part } from "./page"
 
@@ -200,7 +200,7 @@ export type ContentSource = ReturnType<typeof createContentSource>
 
 /** Compile MDX to a React element on the server. `components` are what MDX tags resolve to. */
 export async function renderMdx(body: string, components: MDXComponents) {
-  const { default: Content } = await evaluate(body, {
+  const { default: Content } = await evaluate(keepIndent(body), {
     ...runtime,
     remarkPlugins: [remarkGfm],
     rehypePlugins: [rehypeSlug],

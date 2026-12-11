@@ -123,7 +123,7 @@ const storyPageSchema = z
     size: z.number().min(0.6).max(2.4).default(1.25),
     /** Last page: everyday name, then the real one. */
     rename: z.array(z.object({ old: localizedSchema, real: localizedSchema }).strict()).min(2).max(7).optional(),
-    /** Last page: where the picture is not how it really works. */
+    /** Last page, last resort: what the picture still gets wrong. Fix the picture first. */
     breaks: localizedSchema.optional(),
   })
   .strict()
@@ -184,9 +184,11 @@ export const blockSchema = z.union([
   z.object({ versions: idSchema }).strict(),
   /** The hero's card, with the button that opens the 3D journey. */
   z.object({ hero: localizedSchema }).strict(),
+  /** Cards that open 3D journeys, from any chapter. The journey itself is listed in `journeys` of the data flow chapter. */
+  z.object({ flows: z.array(z.object({ journey: idSchema, title: localizedSchema, text: localizedSchema }).strict()).min(1).max(3) }).strict(),
   /** Explains the four trust labels. */
   z.object({ claims: z.literal(true) }).strict(),
-  /** Reading routes. `to` is a chapter id, or "<chapter>/story". */
+  /** Reading routes. `to` is a chapter id, "<chapter>/story", or "<chapter>/<page>". */
   z.object({ ways: z.array(z.object({ title: localizedSchema, text: localizedSchema, to: z.string() }).strict()).min(2).max(3) }).strict(),
   /** Closed by default. */
   z.object({ more: z.object({ title: localizedSchema, blocks: z.array(z.union(simple)).min(1) }).strict() }).strict(),
@@ -204,7 +206,7 @@ const chapterSchema = z
     title: localizedSchema,
     /** The question this chapter answers. It is the heading of the page. */
     asks: localizedSchema,
-    minutes: z.number().int().min(1).max(30),
+    minutes: z.number().int().min(1).max(60),
     /** 25 to 45 words, read in the contents before opening the page. */
     summary: localizedSchema,
     /** Id of a chapter to read first. Nothing is ever locked. */
@@ -218,6 +220,10 @@ const chapterSchema = z
     story: z.array(storyPageSchema).optional(),
     /** Data flow only: id of a *.journey.ts file. */
     journey: idSchema.optional(),
+    /** Data flow only: several journeys, each opened by a card in a { flows } block. */
+    journeys: z.array(idSchema).min(1).max(4).optional(),
+    /** Pages of the site's content folder, read inside the book after this chapter: ["flow/shuffle"]. */
+    pages: z.array(z.string().min(1)).min(1).optional(),
   })
   .strict()
 export type Chapter = z.output<typeof chapterSchema>
@@ -229,7 +235,7 @@ export const notebookSchema = z
     id: idSchema,
     /** Name of the technology, large on the cover. */
     title: localizedSchema,
-    cover: z.object({ /** The one big question the book answers. */ question: localizedSchema, object: z.enum(COVER_OBJECTS).default("crate"), color: z.enum(BOOK_COLORS).default("green") }).strict(),
+    cover: z.object({ /** The one big question the book answers. Left out: the cover carries the name alone. */ question: localizedSchema.optional(), object: z.enum(COVER_OBJECTS).default("crate"), color: z.enum(BOOK_COLORS).default("green") }).strict(),
     hero: heroSchema,
     chapters: z.array(chapterSchema).min(1),
     drawings: z.array(drawingSchema).default([]),

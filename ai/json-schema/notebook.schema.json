@@ -90,9 +90,6 @@
           ]
         }
       },
-      "required": [
-        "question"
-      ],
       "additionalProperties": false
     },
     "hero": {
@@ -328,7 +325,7 @@
           "minutes": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 30
+            "maximum": 60
           },
           "summary": {
             "anyOf": [
@@ -5506,6 +5503,87 @@
                 {
                   "type": "object",
                   "properties": {
+                    "flows": {
+                      "minItems": 1,
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "journey": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]*$"
+                          },
+                          "title": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "vi": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "vi",
+                                  "en"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "text": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "vi": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "en": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "vi",
+                                  "en"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "journey",
+                          "title",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "flows"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
                     "claims": {
                       "type": "boolean",
                       "const": true
@@ -6670,6 +6748,23 @@
           "journey": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "journeys": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "pages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         "required": [

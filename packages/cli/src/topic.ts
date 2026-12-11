@@ -27,7 +27,7 @@ TODO một tình huống cụ thể: bao nhiêu dữ liệu, cần trả lời c
 
 ## Cùng bài toán ngoài đời
 
-<Analogy icon="receipt" title="TODO" breaks="TODO chỗ ví dụ này không còn đúng">
+<Analogy icon="receipt" title="TODO">
 TODO cùng bài toán, với người và đồ vật. Ví dụ này sẽ được dùng lại ở các phần sau.
 </Analogy>
 
@@ -102,7 +102,6 @@ export const ${camel(id)}Flow = defineFlow({
   diagram: "${id}-system",
   everyday: {
     labels: { source: "TODO", core: "TODO", target: "TODO" },
-    breaks: { vi: "TODO", en: "TODO" },
   },
   steps: [
     {

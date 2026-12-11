@@ -125,7 +125,7 @@ export function validateFlow(input: unknown, diagrams: Record<string, Diagram>):
       }
     })
     if (step.everyday && !flow.everyday) {
-      issues.push({ path: `steps[${i}].everyday`, message: "Step has an everyday version but the flow has no everyday names.", hint: "Add flow.everyday with labels and breaks." })
+      issues.push({ path: `steps[${i}].everyday`, message: "Step has an everyday version but the flow has no everyday names.", hint: "Add flow.everyday with labels." })
     }
   })
   issues.push(...checkData(flow, diagram))

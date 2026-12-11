@@ -115,14 +115,13 @@ export function adviseJourney(journey: Journey): Issue[] {
     if (words(station.title) > 10) note(`${path}.title`, `${words(station.title)} words.`, "At most 10.")
     if (words(station.body) > 45) note(`${path}.body`, `${words(station.body)} words.`, 'At most 45. Move the rest to "more".')
     if (i && i < journey.stations.length - 1) {
-      if (!station.more) note(`${path}.more`, "Nothing to read deeper.", "Explain the mechanism, the numbers and where the metaphor is wrong.")
+      if (!station.more) note(`${path}.more`, "Nothing to read deeper.", "Explain the mechanism and the numbers.")
       if (!station.acts.length) note(`${path}.acts`, "Nothing happens at this station.")
     }
     if (station.more && !station.more.claim) note(`${path}.more.claim`, "No claim level.", "Add measured, release-notes, illustration or background.")
     if (station.more && !station.more.sources) note(`${path}.more.sources`, "No source.", "Name the document or the lab.")
   })
   if (!journey.profile.sources) note("profile.sources", "No source.", "Name the document or the lab.")
-  if (!JSON.stringify(journey.stations).includes('"limit"')) note("stations", "No station says where the metaphor is wrong.", "Add a { limit: ... } block to a \"more\" sheet.")
   const hero = journey.stations.flatMap((s) => s.acts).some((act) => (act.do === "drop" && act.who.includes(journey.hero.parcel)) || (act.do === "pass" && act.drop.includes(journey.hero.parcel)))
   if (hero) note("hero.parcel", "The followed parcel is rejected on the way.", "Pick one that reaches the ending.")
   return notes

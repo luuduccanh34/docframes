@@ -42,11 +42,14 @@ export const solid = {
 export const DISPLAY = '"Bricolage Grotesque Variable"'
 
 const dash = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-/** Follows the site's theme: styles.css sets color-scheme from the .dark class. */
+/**
+ * Both themes as --ln-day-* and --ln-night-*; styles.css picks one for each --ln-* name.
+ * Not light-dark(): Safari before 17.5 drops it, and then every shape turns black.
+ */
 export const cssVars = (color: (typeof BOOK_COLORS)[number]): Record<string, string> => {
-  const { light, dark } = skins[color]
+  const both = Object.entries(skins[color]).flatMap(([theme, tone]) => Object.entries(tone).map(([k, v]) => [`--ln-${theme === "dark" ? "night" : "day"}-${dash(k)}`, v]))
   return {
-    ...Object.fromEntries(Object.entries(light).map(([k, v]) => [`--ln-${dash(k)}`, `light-dark(${v}, ${dark[k as keyof typeof dark]})`])),
+    ...Object.fromEntries(both),
     "--ln-orange": solid.hero, "--ln-white": solid.white, "--ln-amber": solid.amber, "--ln-face": solid.face, "--ln-dark-ink": solid.tabInk,
   }
 }

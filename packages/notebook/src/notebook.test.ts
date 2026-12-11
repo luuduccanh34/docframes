@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { sparkNotebook } from "../../../apps/docs/src/visuals/spark/spark.notebook"
 import { notebookFile } from "../../cli/src/notebook"
 import type { Block, Chapter, Figure, Notebook } from "./schema"
-import { adviseNotebook, checkNotebook, defineNotebook, refsOf } from "./validate"
+import { stopsOf } from "./pages"
+import { cssVars } from "./skin"
+import { addressOf, adviseNotebook, checkNotebook, defineNotebook, journeyAddress, refsOf } from "./validate"
 
 /** A copy of the Spark notebook with one thing changed. */
 const changed = (change: (n: Notebook) => void) => {
@@ -22,12 +25,60 @@ describe("the Spark notebook", () => {
     expect(broken(() => {})).toBe("")
     expect(advice(() => {})).toBe("")
   })
-  it("says which files it opens", () => expect(refsOf(sparkNotebook)).toEqual({ journeys: ["supermart"], changes: ["spark-versions"] }))
+  it("says which files it opens", () => expect(refsOf(sparkNotebook)).toEqual({ journeys: ["supermart"], changes: ["spark-versions"], pages: [] }))
+})
+
+describe("pages of the content folder", () => {
+  const hold = (pages: string[], id = "versions") => (n: Notebook) => void (chapter(n, id).pages = pages)
+  it("have an address under their chapter", () => {
+    const book = changed(hold(["flow/shuffle", "flow/aqe"]))
+    expect(addressOf(book, "flow/aqe")).toBe("/versions/aqe")
+    expect(addressOf(book, "flow/none")).toBeUndefined()
+    expect(stopsOf(book).slice(-3).map((s) => s.key)).toEqual(["versions", "versions/shuffle", "versions/aqe"])
+    expect(say(checkNotebook(book))).toBe("")
+  })
+  it("appear once", () => expect(broken((n) => (hold(["flow/aqe"])(n), hold(["flow/aqe"], "example")(n)))).toContain("in the book twice"))
+  it("do not share an address", () => {
+    expect(broken(hold(["flow/aqe", "ref/aqe"]))).toContain('called "aqe"')
+    expect(broken(hold(["spark/story"]))).toContain("address of the chapter's own story")
+  })
+  it("can be where a reading route leads", () => {
+    const route = (to: string) => (n: Notebook) => {
+      hold(["flow/aqe"])(n)
+      const ways = chapter(n, "intro").blocks.find((b) => typeof b === "object" && "ways" in b) as { ways: { to: string }[] }
+      ways.ways[0]!.to = to
+    }
+    expect(broken(route("versions/aqe"))).toBe("")
+    expect(broken(route("versions/shuffle"))).toContain("Unknown page")
+  })
 })
 
 describe("the book", () => {
   it("needs intro, overview and architecture", () => expect(broken((n) => void (n.chapters = n.chapters.slice(1)))).toContain('Missing the "intro" chapter'))
-  it("keeps the order of the parts", () => expect(broken((n) => void n.chapters.reverse())).toContain("The order is"))
+  it("can have the name alone on its cover", () => expect(broken((n) => void delete n.cover.question)).toBe(""))
+  it("opens with the intro; the rest follows the author", () => {
+    const moved = (id: string, to: number) => (n: Notebook) => {
+      const [c] = n.chapters.splice(n.chapters.findIndex((x) => x.id === id), 1)
+      delete c!.before
+      n.chapters.splice(to, 0, c!)
+    }
+    expect(broken(moved("example", 2))).toBe("")
+    expect(broken(moved("intro", 1))).toContain("not the first chapter")
+  })
+  it("has several journeys in one chapter, opened from anywhere", () => {
+    const both = (n: Notebook) => {
+      const flow = chapter(n, "data-flow")
+      Object.assign(flow, { journey: undefined, journeys: ["supermart", "order-paid"] })
+      flow.blocks = [{ flows: ["supermart", "order-paid"].map((journey) => ({ journey, title: "Flow", text: "Một flow." })) }]
+      chapter(n, "architecture").blocks.push({ flows: [{ journey: "supermart", title: "Flow", text: "Một flow." }] })
+    }
+    const check = (n: Notebook) => say(checkNotebook(n, { journeys: ["supermart", "order-paid"], changes: ["spark-versions"] }))
+    expect(check(changed(both))).toBe("")
+    expect(journeyAddress(changed(both), "order-paid")).toBe("/data-flow/order-paid")
+    expect(journeyAddress(sparkNotebook, "supermart")).toBe("/data-flow/journey")
+    expect(check(changed((n) => (both(n), void (chapter(n, "data-flow").blocks = ["Chưa có gì."]))))).toContain('Nothing on the page opens the journey "supermart"')
+    expect(broken((n) => void chapter(n, "overview").blocks.push({ flows: [{ journey: "order-paid", title: "Flow", text: "Một flow." }] }))).toContain("Unknown journey of this book")
+  })
   it("has at most ten chapters", () => expect(broken((n) => n.chapters.push(...Array.from({ length: 5 }, (_, i) => ({ ...chapter(n, "versions"), id: `extra-${i}`, part: "deeper" as const }))))).toContain("at most 10"))
   it("keeps the address of the contents free", () => expect(broken((n) => void (chapter(n, "example").id = "contents"))).toContain("address of the contents"))
   it("points back, not forward, with before", () => expect(broken((n) => void (chapter(n, "overview").before = "example"))).toContain("does not come before"))
@@ -44,7 +95,7 @@ describe("the story", () => {
   const story = (n: Notebook) => chapter(n, "overview").story!
   it("has 8 to 15 pages", () => expect(broken((n) => void story(n).splice(0, 8))).toContain("5 page(s)"))
   it("gives real names at the end", () => expect(broken((n) => delete story(n).at(-1)!.rename)).toContain("real names"))
-  it("says where the picture is wrong", () => expect(broken((n) => delete story(n).at(-1)!.breaks)).toContain("Add breaks"))
+  it("does not need a note on where the picture is wrong", () => expect(broken((n) => delete story(n).at(-1)!.breaks)).toBe(""))
   it("keeps the terms for the last page, on boards too", () => {
     expect(broken((n) => void (story(n)[6]!.say = "Rồi Driver giao việc."))).toContain('story[6]: "driver" is used before')
     expect(broken((n) => void story(n)[3]!.scene.push({ is: "board", at: [0, 0], lines: ["Shuffle"] }))).toContain('"shuffle" is used before')
@@ -78,4 +129,20 @@ describe("advice", () => {
 it("scaffolds a file that validates", () => {
   const source = notebookFile("order-book").replace(/^import.*$/gm, "").replace("export const orderBookNotebook =", "return")
   expect((new Function("defineNotebook", source)(defineNotebook) as Notebook).id).toBe("order-book")
+})
+
+describe("the colours of the book", () => {
+  const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8")
+  it("gives every colour of both themes to the page", () => {
+    for (const key of Object.keys(cssVars("green")).filter((k) => /^--ln-(day|night)-/.test(k))) {
+      expect(css).toContain(`${key.replace(/-(day|night)-/, "-")}: var(${key});`)
+    }
+  })
+  it("does not need light-dark(), which Safari before 17.5 does not know", () => {
+    expect(css).not.toContain("light-dark(")
+    expect(Object.values(cssVars("green")).join()).not.toContain("light-dark(")
+  })
+  it("keeps ::-moz-* out of nested rules, where Safari 17.4 drops all that follows", () => {
+    expect(css.split("\n").filter((line) => line.includes("::-moz-") && !line.startsWith(".docframes-notebook "))).toHaveLength(1)
+  })
 })

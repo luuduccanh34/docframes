@@ -15,13 +15,13 @@ export type AnalogyProps = {
   /** Optional side-by-side mapping: life thing ↔ technical thing. */
   mapping?: AnalogyMapping[]
   labels?: { real: ReactNode; tech: ReactNode }
-  /** Where the comparison stops being true. Always give it: an analogy without limits teaches something false. */
+  /** Last resort: what the comparison still gets wrong. Fix the comparison first, so that readers need no correction. */
   breaks?: ReactNode
   className?: string
 }
 
 /**
- * An everyday analogy for a technical idea, and where it stops being true (`breaks`).
+ * An everyday analogy for a technical idea.
  */
 export function Analogy({ icon = "lightbulb", title, children, mapping, labels, breaks, className }: AnalogyProps) {
   const { m } = useT()

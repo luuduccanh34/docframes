@@ -236,8 +236,7 @@
         }
       },
       "required": [
-        "labels",
-        "breaks"
+        "labels"
       ],
       "additionalProperties": false
     },

@@ -27,13 +27,15 @@ Complete example: `apps/docs/src/visuals/spark/spark.notebook.ts`. Schema: `ai/j
 | 4 running example, main character | `hero`: `mark` (1-2 characters), `name`, `ticket` |
 | 2, 3, 16 reader, questions, what is left out | chapter `intro`: `lead`, `answers`, `more` |
 | 6, 7 chapters | `chapters[]`: `part`, `title`, `asks`, `minutes`, `summary`, `before` |
-| 8-10 story, renaming, where the picture breaks | `story[]` of the overview; last page has `rename` and `breaks` |
+| 8-10 story, renaming, what the picture gets wrong (fix it in the story) | `story[]` of the overview; last page has `rename` |
 | 11, 12 layers and parts | `drawings[]`: `layers[].parts[]` with `what`, `does`, `not`; `inside` for a second level |
-| 13 data flow | `journey: "<id>"` + `{ hero }`, or a `steps` / `run` figure |
+| 13 data flow | `journey: "<id>"` + `{ hero }`, or a `steps` / `run` figure. More than one journey: `journeys: ["<id>", "<id>"]` + `{ flows: [{ journey, title, text }] }`; other chapters may hold `flows` cards too |
 | 14 rhythm of a page | `blocks[]`: one to three sentences, a figure, one to three sentences |
 | 15 figures | `{ figure: { how, asks, claim, sources, ... } }` |
 
-Chapter order is fixed: `intro, overview, architecture, data-flow, example, versions`, then any number of `deeper` (ten chapters at most). `id` is the address, keep it short and in English; `contents` is taken.
+`intro` comes first. The usual order after it is `overview, architecture, data-flow, example, versions`, then any number of `deeper`; change it when the topic reads better another way, for example the running example before the architecture (ten chapters at most, and `before` points back). `id` is the address, keep it short and in English; `contents` is taken.
+
+A chapter can hold pages of the site's `content/` folder: `pages: ["flow/query-plan", "flow/shuffle"]`. They are listed under the chapter, read inside the book, and links between them stay in it. Use this to put a whole doc set in one book; group many pages into a few `deeper` chapters. Each page has one place in the book. `cover.question` may be left out: the cover then carries the name alone.
 
 ## Figures
 

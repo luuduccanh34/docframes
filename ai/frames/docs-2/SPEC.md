@@ -43,14 +43,16 @@ Chỉ học cách tổ chức. Không chép hình, chữ hay font của các tra
 | 6 | **Ví dụ** | Nên có | Trang đọc | `example` |
 | 7 | **Phiên bản** | Nên có | Trang đọc | `versions` |
 
-Phần đọc sâu thêm thì đặt sau mục 7. Cuốn sổ có tối đa **10 mục** trong mục lục; nhiều hơn thì tách thành cuốn khác.
+Đây là thứ tự thường dùng. Chỉ **Giới thiệu** bắt buộc đứng đầu; các mục sau xếp theo cách bài dễ hiểu nhất, ví dụ đưa Ví dụ lên trước Kiến trúc khi cả cuốn dùng chung một ví dụ.
+
+Phần đọc sâu thêm thì đặt sau mục 7, hoặc là **trang đọc kỹ** của một mục (4.8). Cuốn sổ có tối đa **10 mục** trong mục lục; nhiều hơn thì tách thành cuốn khác.
 
 ## 4. Các màn hình
 
 ### 4.1 Bìa
 
 - Sổ khép, đứng nghiêng nhẹ giữa nền một màu.
-- Trên bìa chỉ có: tên công nghệ, **một câu hỏi** mà cuốn sổ sẽ trả lời, **một hình**.
+- Trên bìa chỉ có: tên công nghệ, **một câu hỏi** mà cuốn sổ sẽ trả lời, **một hình**. Câu hỏi bỏ được (`cover` không có `question`): bìa chỉ còn tên, in to hơn.
 - Hình bìa là một đồ vật trong thế giới ẩn dụ của bài, cùng kiểu với khung 1.
 - Bấm vào sổ, phím `Enter`, hoặc nút **Mở sổ** thì bìa mở ra.
 - Người quay lại thấy thêm nút **Đọc tiếp: {tên trang}**.
@@ -162,6 +164,18 @@ Trang này là một trang đọc ngắn: câu hỏi, nhân vật chính, nút *
 
 Bài không đủ điều kiện dùng khung 1 thì phần này là trang đọc thường có flow từng bước.
 
+**Nhiều flow trong một mục.** Khi sổ có hơn một hành trình 3D, khai `journeys: ["id-1", "id-2"]` ở mục Data flow và đặt thẻ `{ flows: [{ journey, title, text }] }`. Địa chỉ mỗi hành trình là `/{mục}/{id}`. Mục khác cũng đặt được thẻ `flows` để dẫn người đọc sang xem cảnh 3D của đúng phần đang đọc; thoát ra thì về lại trang đã bấm.
+
+### 4.8 Trang đọc kỹ
+
+Một mục chứa được các trang MDX của site: `pages: ["flow/query-plan", "flow/shuffle"]`. Nhờ vậy cả bộ tài liệu nằm trong sổ mà nội dung vẫn ở `content/`, một nguồn duy nhất.
+
+1. Trang hiện ở mặt phải của mục lục và cuối trang mở đầu của mục. Bấm một lần là mở.
+2. Nút trang trước, trang sau đi lần lượt: trang mở đầu của mục, các trang đọc kỹ, rồi mục kế tiếp.
+3. Địa chỉ là `/{mục}/{phần cuối của slug}`. Mỗi trang chỉ nằm ở một chỗ; hai trang cùng mục không trùng phần cuối.
+4. Link trong MDX tới một trang có trong sổ, hoặc tới hành trình 3D của sổ, mở ngay trong sổ.
+5. Luật về chữ và hình ở 4.4 áp dụng cho trang mở đầu. Mục có trang đọc kỹ không bắt buộc có hình trên trang mở đầu.
+
 ## 5. Hình điều khiển được
 
 Chỉ có **sáu kiểu**. Không viết code riêng cho từng bài.
@@ -217,7 +231,7 @@ Luôn thấy được khi đọc: tên cuốn, tên mục, nút về mục lục
 
 **Điện thoại (375px):** một mặt giấy. Ở mục lục, tóm tắt mở ra ngay dưới mục vừa bấm. Vuốt ngang để sang trang chỉ bật trong dạng truyện.
 
-**Giao diện tối:** trang đọc, mục lục và bản vẽ phải có bản tối. Khung 1 vẫn luôn sáng như hiện nay.
+**Giao diện tối:** trang đọc, mục lục và bản vẽ phải có bản tối. Hình điều khiển được thì luôn vẽ trên nền giấy sáng, như tranh in dán vào trang: người, thùng và mẩu giấy phải rõ ở cả hai giao diện. Khung 1 vẫn luôn sáng như hiện nay.
 
 ## 8. Phiếu tiêu chí
 
@@ -248,7 +262,8 @@ Chạy `pnpm docframes check`. Luật nằm ở `packages/notebook/src/validate.
 
 | Luật | Kết quả |
 |---|---|
-| Có Giới thiệu, Tổng quan, Kiến trúc; đúng thứ tự phần; tối đa 10 mục | Lỗi |
+| Có Giới thiệu (luôn đứng đầu), Tổng quan, Kiến trúc; tối đa 10 mục; `before` trỏ về mục đứng trước | Lỗi |
+| Hành trình nào khai trong `journeys` cũng có thẻ `flows` mở được nó | Lỗi |
 | Giới thiệu có câu hỏi trả lời được, hình để thử, nhãn tin cậy, lối đi | Lỗi |
 | Kiến trúc có bản vẽ; data flow có khung 1 hoặc hình `steps`, `run` | Lỗi |
 | Truyện: 8–15 trang, có trang đổi tên và chỗ ẩn dụ sai, thuật ngữ không xuất hiện sớm | Lỗi |
@@ -274,6 +289,7 @@ Hai quyết định khi tách:
 
 - **Không thêm `intro` vào `PARTS` của `packages/content`.** Giới thiệu nằm trong file của cuốn sổ, nên các site cũ và `docframes new topic` không phải đổi gì.
 - Site cũ giữ vỏ có cột trái. Cuốn sổ là lựa chọn, mở từ một thẻ trong bài học.
+- Site chỉ có cuốn sổ: đưa hết trang vào `pages`, bỏ cột trái khỏi layout, không truyền `home` cho `<Notebook>`, và cho địa chỉ bài học cũ chuyển vào sổ bằng `addressOf()` của `@docframes/notebook/validate`.
 
 ## 11. Đã quyết và chưa quyết
 

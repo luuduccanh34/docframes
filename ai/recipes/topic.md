@@ -18,7 +18,7 @@ In ./site, create the topic "<id>" about <technology>, using <source docs> as th
 | Part | Question it answers | Must contain | How to write it |
 |---|---|---|---|
 | `what` | What is it, what does it do, where does it sit? | `<Glance>`, `<Diagram>` | The diagram shows the whole data system, with this technology as one box. No internals yet. `notFor` is honest. |
-| `problem` | Why does it exist? | `<Analogy>` with `breaks` | First the real problem with its scale, then the same problem in everyday life. End with a table: difficulty → everyday fix → design decision. The reader should be able to guess the design. |
+| `problem` | Why does it exist? | `<Analogy>` that needs no correction | First the real problem with its scale, then the same problem in everyday life. End with a table: difficulty → everyday fix → design decision. The reader should be able to guess the design. |
 | `system-flow` | Which components, and how do they cooperate? | `<Diagram>` or `<StepPlayer>` | One explanation per node: what it is, its role, who it talks to. Say what each component does **not** do. |
 | `data-flow` | What happens to the input at each step? | `<Journey>` (recipes/journey.md, the standard), and `<StepPlayer>` whose flow has `data` on 2+ steps, then `<DataTrace>` | Real rows at every component: which are dropped, moved, merged, recomputed. |
 | `example` | Can I retell it without jargon? | `<StepPlayer view="everyday">` | The same flow with people and objects. Then the same steps at real scale: what changes, where it gets stuck. |

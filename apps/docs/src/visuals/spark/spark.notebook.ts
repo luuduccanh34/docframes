@@ -245,7 +245,7 @@ export const sparkNotebook = defineNotebook({
       summary: "Đi theo hóa đơn số 7 trong cảnh 3D, qua lọc, gắn khu vực, chuyển máy, cộng và xếp hạng, tới khi nó nằm trong bảng báo cáo.",
       blocks: [
         { lead: "Trang trước cho biết Spark gồm những gì. Trang này đi cùng dữ liệu: một tờ hóa đơn rời kho, đổi máy, đổi dạng, rồi nằm trong bảng báo cáo." },
-        { hero: "Hóa đơn số 7, món Bánh, bán 9 cái ở cửa hàng S4. Bạn sẽ cuộn để đi theo nó." },
+        { hero: "Hóa đơn số 7, món Bánh, số tiền 9, ở cửa hàng S4. Bạn sẽ cuộn để đi theo nó." },
         "Trên đường đi, để ý ba chỗ: lúc nó **ở trong RAM**, lúc nó **nằm trên đĩa**, và lúc nó **sang máy khác**. Chỗ thứ ba là shuffle, đoạn tốn kém nhất.",
         { muted: "Các con số trong hành trình được chạy thử bằng lab của repo Spark.", claim: "measured", sources: doc("03-core-flow.md", "1.10") },
       ],

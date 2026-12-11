@@ -13,7 +13,7 @@ export function NotebookCard({
 }: {
   id: string
   title: Localized
-  question: Localized
+  question?: Localized
 }) {
   const { tr, m, locale } = useT()
   const from = usePathname().split("/").slice(2).join("/")
@@ -25,7 +25,7 @@ export function NotebookCard({
       >
         <span>
           <strong className="block text-lg font-semibold">{m("notebookName", { title: tr(title) })}</strong>
-          <span className="text-muted-foreground mt-1 block text-sm">{tr(question)}</span>
+          {question ? <span className="text-muted-foreground mt-1 block text-sm">{tr(question)}</span> : null}
         </span>
         <span className="text-accent-strong flex shrink-0 items-center gap-2 text-sm font-medium">
           {m("notebookOpen")}
