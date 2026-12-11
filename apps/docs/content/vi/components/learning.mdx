@@ -26,15 +26,15 @@ Ví dụ đời thường cho một khái niệm. Bảng ánh xạ giúp thấy 
 
 <Analogy
   icon="mailbox"
-  title="Shuffle giống bưu cục phân thư"
-  labels={{ real: "Bưu cục", tech: "Spark" }}
+  title="Shuffle giống các bưu cục phân thư cho nhau"
+  labels={{ real: "Bưu điện", tech: "Spark" }}
   mapping={[
+    { real: "Mỗi bưu cục tự phân thư của mình", tech: "Map task" },
     { real: "Lá thư", tech: "Một dòng dữ liệu" },
     { real: "Mã bưu chính", tech: "hash(key) % số partition" },
-    { real: "Ngăn phân loại", tech: "Một đoạn trong file .data" },
-    { real: "Người đưa thư lấy một ngăn", tech: "Reduce task fetch đoạn của mình" },
+    { real: "Ngăn phân loại, để lại ở bưu cục đó", tech: "Một đoạn trong file .data trên đĩa của executor" },
+    { real: "Người đưa thư ghé mọi bưu cục, lấy cùng một số ngăn", tech: "Reduce task fetch đoạn của mình" },
   ]}
-  breaks="bưu cục phân thư một lần ở một nơi, còn Spark thì mỗi map task tự phân phần của mình, ghi ra đĩa của executor đó."
 />
 
 ## Glance

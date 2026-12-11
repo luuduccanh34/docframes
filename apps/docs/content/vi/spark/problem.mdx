@@ -24,12 +24,12 @@ Dữ liệu quá lớn để một máy chứa trong bộ nhớ và quá nhiều
     { real: "Kế toán trưởng: lập kế hoạch, giao việc", tech: "Driver" },
     { real: "Nhân viên: mỗi người vài thùng", tech: "Executor" },
     { real: "Một thùng hóa đơn", tech: "Partition" },
+    { real: "Phiếu việc: làm gì với một thùng, xong thì nộp", tech: "Task" },
     { real: "Chia giấy vào hộp dán nhãn rồi gom lại", tech: "Shuffle" },
     { real: "Sổ ghi ai làm thùng nào", tech: "Lineage" },
   ]}
-  breaks="nhân viên thật nhớ việc mình làm. Task của Spark chạy xong là hết, máy nào cũng làm lại được."
 >
-  Một người lật từng hóa đơn, tra khu vực rồi cộng vào sổ sẽ mất hàng chục năm. Người đó giỏi hơn cũng không đủ. Phải chia việc cho nhiều người, và khi đã chia thì phải có cách gom lại cho đúng.
+  Một người lật từng hóa đơn, tra khu vực rồi cộng vào sổ sẽ mất hàng chục năm. Người đó giỏi hơn cũng không đủ. Phải chia việc cho nhiều người, và khi đã chia thì phải có cách gom lại cho đúng. Kế toán trưởng viết mỗi thùng một **phiếu việc**. Trên phiếu ghi đủ việc phải làm, nên ai cầm cũng ra cùng kết quả, và mỗi người cầm được vài phiếu cùng lúc.
 </Analogy>
 
 ## Từ khó khăn tới thiết kế
@@ -42,7 +42,7 @@ Mỗi phần của Spark trả lời một khó khăn của phòng kế toán đ
     { label: "Một người đọc không xuể", values: ["Mỗi người một thùng, làm cùng lúc", "Một task cho mỗi partition"] },
     { label: "Chuyển giấy giữa các bàn tốn công", values: ["Cộng tạm ở bàn mình trước", "Lọc sớm, partial_sum trước shuffle"] },
     { label: "Mở nhầm thùng không cần", values: ["Viết kế hoạch trước khi mở thùng", "Lazy evaluation và Catalyst"] },
-    { label: "Một người nghỉ giữa chừng", values: ["Giao lại đúng thùng của người đó", "Chạy lại task theo lineage"] },
+    { label: "Một người nghỉ giữa chừng", values: ["Đưa lại đúng phiếu của người đó cho người khác", "Chạy lại task theo lineage"] },
     { label: "Kế hoạch đoán sai khối lượng", values: ["Nhìn chồng giấy thật rồi chia lại", "AQE"] },
   ]}
 />

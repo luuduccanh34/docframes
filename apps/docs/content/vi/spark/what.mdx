@@ -9,8 +9,8 @@ part: what
 
 <Glance
   is="Một engine tính toán phân tán: nhận truy vấn, chia việc ra nhiều máy, chạy song song rồi gom kết quả."
-  does="Đọc dữ liệu từ kho (Parquet, bảng, Kafka), lọc, join, tổng hợp, rồi ghi bảng kết quả trở lại."
-  where="Giữa kho dữ liệu và nơi dùng kết quả. Spark không có kho riêng."
+  does="Đọc dữ liệu từ kho, từ Kafka hoặc thẳng từ database nguồn, lọc, join, tổng hợp, rồi ghi bảng kết quả ra."
+  where="Giữa nơi có dữ liệu (nguồn, kho) và nơi dùng kết quả. Spark không có kho riêng."
   notFor="Dữ liệu vừa một máy, giao dịch từng dòng, hoặc câu trả lời tức thì cho từng người dùng."
 />
 
@@ -20,10 +20,12 @@ Muốn đọc cả chủ đề như một cuốn sổ có tranh, có chuyện k�
 
 ## Spark đứng ở đâu
 
-Một hệ thống dữ liệu đi từ nguồn, qua thu thập, vào kho, rồi tới báo cáo. Spark làm khâu xử lý: lấy dữ liệu thô từ kho ra, tính, ghi lại bảng đã sẵn sàng để dùng. Bấm vào từng ô để xem vai trò.
+Một hệ thống dữ liệu đi từ nguồn, qua thu thập, vào kho, rồi tới báo cáo. Spark làm khâu xử lý: lấy dữ liệu thô ra, tính, ghi lại bảng đã sẵn sàng để dùng.
+
+Dữ liệu thô đó thường nằm trong kho, nhưng Spark cũng **đọc thẳng được từ nguồn**, ví dụ bảng hóa đơn trong database của cửa hàng. Bấm vào từng ô để xem vai trò.
 
 <Diagram id="spark-place" />
 
 <Callout variant="note" title="Hai điều hay nhầm">
-  Spark không phải nơi lưu dữ liệu, và cũng không phải hệ thống trả lời từng request của người dùng. Nó là khách của kho: đọc ra, tính, ghi lại.
+  Spark không phải nơi lưu dữ liệu, và cũng không phải hệ thống trả lời từng request của người dùng. Nó đọc dữ liệu ở nơi khác, tính, rồi ghi ra nơi khác.
 </Callout>

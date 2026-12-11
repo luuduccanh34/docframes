@@ -14,8 +14,8 @@ export const sparkPlace = defineDiagram({
       sublabel: { vi: "App DB, log, API", en: "App DB, logs, APIs" },
       pos: { col: 0, row: 0 },
       explanation: {
-        vi: "Nơi dữ liệu sinh ra: hóa đơn từ quầy thu ngân, log từ web. Spark chỉ đọc từ đây khi cần.",
-        en: "Where data is born: receipts from the till, logs from the web. Spark only reads from here when needed.",
+        vi: "Nơi dữ liệu sinh ra: hóa đơn từ quầy thu ngân, log từ web. Spark đọc thẳng được từ đây: bảng trong database qua JDBC, file log, CSV. Không bắt buộc dữ liệu phải vào kho trước.",
+        en: "Where data is born: receipts from the till, logs from the web. Spark can read it directly: database tables over JDBC, log files, CSV. The data does not have to land in storage first.",
       },
     },
     {
@@ -36,8 +36,8 @@ export const sparkPlace = defineDiagram({
       sublabel: "S3, HDFS, Parquet",
       pos: { col: 2, row: 0 },
       explanation: {
-        vi: "Nơi dữ liệu nằm lâu dài. Spark là khách của kho: đọc ra, tính, ghi lại. Nó không có kho riêng.",
-        en: "Where data lives for the long run. Spark is a guest here: it reads, computes and writes back. It has no storage of its own.",
+        vi: "Nơi dữ liệu nằm lâu dài. Thường Spark đọc từ đây rồi ghi kết quả trở lại. Nó không có kho riêng.",
+        en: "Where data lives for the long run. Spark usually reads from here and writes results back. It has no storage of its own.",
       },
     },
     {
@@ -67,7 +67,8 @@ export const sparkPlace = defineDiagram({
   edges: [
     { from: "source", to: "ingestion", variant: "data" },
     { from: "ingestion", to: "storage", variant: "data" },
-    { from: "storage", to: "spark", label: { vi: "đọc", en: "read" }, variant: "data", fromSide: "left", toSide: "left" },
+    { from: "storage", to: "spark", label: { vi: "đọc", en: "read" }, variant: "data", fromSide: "bottom", toSide: "top" },
+    { from: "source", to: "spark", label: { vi: "đọc thẳng: JDBC, file", en: "direct: JDBC, files" }, variant: "data", fromSide: "bottom", toSide: "left" },
     { from: "spark", to: "storage", label: { vi: "ghi", en: "write" }, variant: "data", fromSide: "right", toSide: "right" },
     { from: "storage", to: "serving", variant: "data" },
   ],

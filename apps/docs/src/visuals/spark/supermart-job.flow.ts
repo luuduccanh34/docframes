@@ -35,16 +35,16 @@ top2.show()                                # action: the job starts here
       p0: { vi: "Thùng 1", en: "Box 1" },
       p1: { vi: "Thùng 2", en: "Box 2" },
       p2: { vi: "Thùng 3", en: "Box 3" },
-      "t1-0": { vi: "Nhân viên A", en: "Clerk A" },
-      "t1-1": { vi: "Nhân viên B", en: "Clerk B" },
-      "t1-2": { vi: "Nhân viên C", en: "Clerk C" },
+      "t1-0": { vi: "Phiếu A: thùng 1", en: "Job slip A: box 1" },
+      "t1-1": { vi: "Phiếu B: thùng 2", en: "Job slip B: box 2" },
+      "t1-2": { vi: "Phiếu C: thùng 3", en: "Job slip C: box 3" },
       "exchange-1": { vi: "4 hộp dán nhãn", en: "4 labeled boxes" },
-      "t2-0": { vi: "Người nhận hộp 0", en: "Box 0 clerk" },
-      "t2-1": { vi: "Người nhận hộp 1", en: "Box 1 clerk" },
-      "t2-2": { vi: "Người nhận hộp 2", en: "Box 2 clerk" },
-      "t2-3": { vi: "Người nhận hộp 3", en: "Box 3 clerk" },
+      "t2-0": { vi: "Phiếu cộng hộp 0", en: "Job slip: box 0" },
+      "t2-1": { vi: "Phiếu cộng hộp 1", en: "Job slip: box 1" },
+      "t2-2": { vi: "Phiếu cộng hộp 2", en: "Job slip: box 2" },
+      "t2-3": { vi: "Phiếu cộng hộp 3", en: "Job slip: box 3" },
       "exchange-2": { vi: "Hộp theo khu vực", en: "Boxes by region" },
-      "t3-2": { vi: "Người xếp hạng", en: "Ranking clerk" },
+      "t3-2": { vi: "Phiếu xếp hạng", en: "Job slip: ranking" },
       result: { vi: "Báo cáo", en: "The report" },
     },
     icons: {
@@ -62,10 +62,6 @@ top2.show()                                # action: the job starts here
       "t2-3": "calculator",
       "t3-2": "scale",
       result: "clipboard",
-    },
-    breaks: {
-      vi: "task không phải một người cố định. Nó chạy xong là hết, không nhớ gì, và một máy chạy nhiều task cùng lúc.",
-      en: "a task is not a permanent employee. It ends when its work is done, remembers nothing, and one machine runs many tasks at once.",
     },
   },
   steps: [
@@ -153,8 +149,8 @@ top2.show()                                # action: the job starts here
       everyday: {
         label: { vi: "Viết kế hoạch trước", en: "Plan first" },
         body: {
-          vi: "Kế toán trưởng chưa cho ai mở thùng. Người này viết kế hoạch trước: lọc gì, cộng gì, lúc nào cần đổi giấy tờ giữa các bàn.\n\nMỗi lần phải đổi giấy tờ là một ranh giới: mọi người xong việc của mình rồi mới sang đợt sau. Câu hỏi này cần 2 lần đổi, nên có 3 đợt.",
-          en: "The chief accountant lets nobody open a box yet. First comes the plan: what to skip, what to add up, when papers must change desks.\n\nEvery exchange of papers is a boundary: everyone finishes before the next round starts. This question needs 2 exchanges, so 3 rounds.",
+          vi: "Kế toán trưởng chưa cho ai mở thùng. Người này viết kế hoạch trước: lọc gì, cộng gì, lúc nào cần đổi giấy tờ giữa các bàn.\n\nMỗi lần phải đổi giấy tờ là một ranh giới: mọi người xong việc của mình rồi mới sang đợt sau. Câu hỏi này cần 2 lần đổi, nên có 3 đợt.\n\nMỗi đợt được chia thành các **phiếu việc**, mỗi phiếu ghi đủ phải làm gì với một thùng hay một hộp. Ai cầm phiếu cũng làm ra cùng kết quả.",
+          en: "The chief accountant lets nobody open a box yet. First comes the plan: what to skip, what to add up, when papers must change desks.\n\nEvery exchange of papers is a boundary: everyone finishes before the next round starts. This question needs 2 exchanges, so 3 rounds.\n\nEach round is split into **job slips**. A slip says everything to do with one box, so anyone holding it gets the same result.",
         },
       },
     },
@@ -168,8 +164,8 @@ top2.show()                                # action: the job starts here
       analogy: {
         icon: "filter",
         text: {
-          vi: "Mỗi nhân viên mở thùng của mình và bỏ ngay hóa đơn ngoài quý.",
-          en: "Each clerk opens their own box and sets aside receipts from other quarters right away.",
+          vi: "Mỗi phiếu việc mở một thùng và bỏ ngay hóa đơn ngoài quý.",
+          en: "Each job slip opens one box and sets aside receipts from other quarters right away.",
         },
       },
       state: {
@@ -181,8 +177,8 @@ top2.show()                                # action: the job starts here
       everyday: {
         label: { vi: "Bỏ hóa đơn ngoài quý", en: "Skip other quarters" },
         body: {
-          vi: "Ba nhân viên, mỗi người một thùng, cùng làm một lúc. Việc đầu tiên: bỏ hóa đơn không thuộc quý này. Hai tờ bị bỏ, còn 10.",
-          en: "Three clerks, one box each, all working at once. First job: set aside receipts from other quarters. Two go, 10 remain.",
+          vi: "Ba phiếu việc, mỗi phiếu một thùng, cùng làm một lúc. Một bàn có thể nhận nhiều phiếu cùng lúc. Việc đầu tiên trên phiếu: bỏ hóa đơn không thuộc quý này. Hai tờ bị bỏ, còn 10.",
+          en: "Three job slips, one box each, all at once. One desk can take several slips. First line on the slip: set aside receipts from other quarters. Two go, 10 remain.",
         },
       },
       data: {
@@ -218,14 +214,14 @@ top2.show()                                # action: the job starts here
       kind: "mechanics",
       label: { vi: "Stage 1: join và cộng tạm", en: "Stage 1: join and pre-sum" },
       body: {
-        vi: "Bảng `stores` chỉ có 4 dòng nên mỗi executor giữ sẵn một bản (**broadcast**). Mỗi dòng đổi mã cửa hàng thành khu vực ngay tại chỗ, không cần shuffle.\n\nRồi mỗi task cộng trước theo `(region, product)` (**partial_sum**). Với 12 hóa đơn thì chưa task nào có khóa trùng nên vẫn là 10 dòng; ở dữ liệu lớn, đây là chỗ hàng triệu dòng gộp còn vài nghìn.",
-        en: "`stores` has only 4 rows, so every executor keeps a copy (**broadcast**). Each row swaps its store id for a region on the spot, with no shuffle.\n\nThen each task pre-sums by `(region, product)` (**partial_sum**). With 12 orders no task sees the same key twice, so it is still 10 rows; on big data, this is where millions of rows shrink to thousands.",
+        vi: "Bảng `stores` chỉ có 4 dòng nên mỗi executor giữ sẵn một bản (**broadcast**). Mỗi dòng đổi mã cửa hàng thành khu vực ngay tại chỗ, không cần shuffle.\n\nRồi mỗi task cộng trước theo `(region, product)` (**partial_sum**). Với 12 hóa đơn thì chưa task nào gặp hai dòng cùng khóa, nên vẫn là 10 dòng. Dữ liệu càng nhiều dòng trùng khóa, bước này càng đáng giá.",
+        en: "`stores` has only 4 rows, so every executor keeps a copy (**broadcast**). Each row swaps its store id for a region on the spot, with no shuffle.\n\nThen each task pre-sums by `(region, product)` (**partial_sum**). With 12 orders no task sees the same key twice, so it is still 10 rows. The more rows share a key, the more this step saves.",
       },
       analogy: {
         icon: "calculator",
         text: {
-          vi: "Ai cũng có tờ danh mục cửa hàng trên bàn, tự tra khu vực rồi cộng phần của mình trước khi nộp.",
-          en: "Everyone has the store list on their desk, looks up regions alone, and totals their own part before handing it in.",
+          vi: "Bàn nào cũng có tờ danh mục cửa hàng, nên phiếu nào cũng tự tra khu vực rồi cộng phần của mình trước khi nộp.",
+          en: "Every desk has the store list, so each job slip looks up regions alone and totals its own part before handing it in.",
         },
       },
       state: { lit: ["t1-0", "t1-1", "t1-2"], dim: "rest" },
@@ -233,8 +229,8 @@ top2.show()                                # action: the job starts here
       everyday: {
         label: { vi: "Tra khu vực, cộng tạm", en: "Look up regions, subtotal" },
         body: {
-          vi: "Danh mục cửa hàng chỉ có 4 dòng, nên photo cho mỗi bàn một tờ. Mỗi người tự tra khu vực, rồi cộng các hóa đơn cùng khu vực và cùng món.\n\nKhông ai phải hỏi ai. Hôm nay ít hóa đơn nên chưa có gì để gộp.",
-          en: "The store list has 4 lines, so every desk gets a photocopy. Each clerk looks up the region, then adds up receipts for the same region and product.\n\nNobody has to ask anyone. With so few receipts today, there is nothing to merge yet.",
+          vi: "Danh mục cửa hàng chỉ có 4 dòng, nên photo cho mỗi bàn một tờ. Mỗi phiếu làm tiếp việc của nó: tra khu vực, rồi cộng các hóa đơn cùng khu vực và cùng món.\n\nKhông phiếu nào phải chờ phiếu nào. Hôm nay ít hóa đơn nên chưa có gì để gộp.",
+          en: "The store list has 4 lines, so every desk gets a photocopy. Each job slip goes on: look up the region, then add up receipts for the same region and product.\n\nNo slip waits for another. With so few receipts today, there is nothing to merge yet.",
         },
       },
       data: {
@@ -293,8 +289,8 @@ top2.show()                                # action: the job starts here
       everyday: {
         label: { vi: "Chia vào hộp dán nhãn", en: "Sort into labeled boxes" },
         body: {
-          vi: "Muốn có tổng thật, các tổng tạm của cùng một món phải gặp nhau. Mỗi người bỏ giấy của mình vào **4 hộp dán nhãn**; cùng khu vực và cùng món thì luôn vào cùng hộp.\n\nĐây là lúc giấy tờ phải đi qua lại giữa các bàn, nên cũng là bước tốn công nhất.",
-          en: "For the real total, subtotals of the same product have to meet. Each clerk drops slips into **4 labeled boxes**; the same region and product always land in the same box.\n\nThis is when paper travels between desks, which makes it the most expensive step.",
+          vi: "Muốn có tổng thật, các tổng tạm của cùng một món phải gặp nhau. Mỗi phiếu chia giấy vào **4 ngăn dán nhãn** rồi cất trong tủ ngay tại bàn; cùng khu vực và cùng món thì luôn vào cùng số ngăn. Đến đây phiếu xong việc.\n\nĐợt sau tới từng tủ lấy ngăn của mình. Giấy tờ phải cất vào tủ rồi đi qua lại giữa các bàn, nên đây là bước tốn công nhất.",
+          en: "For the real total, subtotals of the same product have to meet. Each job slip sorts its subtotals into **4 labeled boxes** and leaves them in the cabinet of that desk; the same region and product always get the same box number. Then the slip is done.\n\nThe next round visits every cabinet to collect its box. Paper goes into a cabinet and then between desks, which makes it the most expensive step.",
         },
       },
       data: {
@@ -336,8 +332,8 @@ top2.show()                                # action: the job starts here
       analogy: {
         icon: "inbox",
         text: {
-          vi: "Mỗi người nhận một hộp rồi cộng nốt. Có người mở hộp ra không thấy gì.",
-          en: "Each clerk takes one box and finishes the sum. One of them opens an empty box.",
+          vi: "Đợt này có phiếu mới, mỗi phiếu một hộp. Có phiếu mở hộp ra không thấy gì.",
+          en: "New job slips for this round, one box each. One of them opens an empty box.",
         },
       },
       state: {
@@ -354,8 +350,8 @@ top2.show()                                # action: the job starts here
       everyday: {
         label: { vi: "Cộng lần cuối", en: "Final totals" },
         body: {
-          vi: "Bốn người, mỗi người lấy đúng một hộp rồi cộng các tờ cùng món. Ví dụ Sữa ở khu Bắc có 3 tờ: 10, 15 và 8, tổng là **33**.\n\nHộp 2 rỗng. Người nhận hộp đó vẫn phải ngồi vào bàn, mở ra rồi về.",
-          en: "Four people each take one box and add up slips for the same product. Milk in the North has 3 slips: 10, 15 and 8, so **33**.\n\nBox 2 is empty. Its clerk still has to sit down, open it and leave.",
+          vi: "Bốn phiếu việc mới, mỗi phiếu lấy đúng một hộp rồi cộng các tờ cùng món. Ví dụ Sữa ở khu Bắc có 3 tờ: 10, 15 và 8, tổng là **33**.\n\nHộp 2 rỗng. Phiếu của hộp đó vẫn phải có người cầm, mở ra rồi đóng lại.",
+          en: "Four new job slips each take one box and add up the subtotals of the same product. Milk in the North has 3 of them: 10, 15 and 8, so **33**.\n\nBox 2 is empty. Its job slip still has to be picked up, opened and closed.",
         },
       },
       data: {
@@ -389,8 +385,8 @@ top2.show()                                # action: the job starts here
       analogy: {
         icon: "scale",
         text: {
-          vi: "Muốn xếp hạng một khu vực thì một người phải thấy đủ mọi món của khu vực đó.",
-          en: "To rank a region, one person has to see all of its products.",
+          vi: "Muốn xếp hạng một khu vực thì một phiếu phải có đủ mọi món của khu vực đó.",
+          en: "To rank a region, one job slip has to hold all of its products.",
         },
       },
       state: {
@@ -409,8 +405,8 @@ top2.show()                                # action: the job starts here
       everyday: {
         label: { vi: "Xếp hạng, giữ 2 món đầu", en: "Rank, keep the top 2" },
         body: {
-          vi: "Muốn biết hạng nhất hạng nhì, phải có một người nhìn thấy **mọi món** của cùng một khu vực. Nên giấy tờ đổi bàn lần nữa, lần này theo khu vực.\n\nNgười xếp hạng sắp theo doanh thu, giữ 2 món đầu mỗi khu, gạch món thứ 3.",
-          en: "To name first and second place, one person has to see **every product** of a region. So papers change desks once more, this time by region.\n\nThe ranking clerk sorts by revenue, keeps the top 2 per region and crosses out the third.",
+          vi: "Muốn biết hạng nhất hạng nhì, **mọi món** của một khu vực phải nằm trên cùng một phiếu. Nên giấy tờ đổi bàn lần nữa, lần này theo khu vực.\n\nPhiếu đó sắp theo doanh thu, giữ 2 món đầu mỗi khu, gạch món thứ 3.",
+          en: "To name first and second place, **every product** of a region has to be on one job slip. So papers change desks once more, this time by region.\n\nThat slip sorts by revenue, keeps the top 2 per region and crosses out the third.",
         },
       },
       data: {
@@ -443,8 +439,8 @@ top2.show()                                # action: the job starts here
       analogy: {
         icon: "users",
         text: {
-          vi: "Thấy cả 4 hộp chỉ có vài tờ, kế toán trưởng giao hết cho một người.",
-          en: "Seeing only a few slips in all 4 boxes, the chief accountant hands them all to one person.",
+          vi: "Thấy cả 4 hộp chỉ có vài tờ, kế toán trưởng gộp lại thành một phiếu.",
+          en: "Seeing only a few slips in all 4 boxes, the chief accountant puts them all on one job slip.",
         },
       },
       state: {
@@ -463,8 +459,8 @@ top2.show()                                # action: the job starts here
       everyday: {
         label: { vi: "Gộp việc khi thấy ít giấy", en: "Merge the work when there is little of it" },
         body: {
-          vi: "Cộng tạm xong, kế toán trưởng nhìn vào 4 hộp: chỉ có vài tờ giấy. Gọi 4 người thì phí, nên giao cả 4 hộp cho **một người**.\n\nGiấy trong hộp không đổi. Chỉ đổi số người ngồi đọc.",
-          en: "With the subtotals in, the chief accountant looks into the 4 boxes: just a few slips. Four people would be a waste, so **one person** gets all 4 boxes.\n\nThe slips stay where they are. Only the number of readers changes.",
+          vi: "Cộng tạm xong, kế toán trưởng nhìn vào 4 hộp: chỉ có vài tờ giấy. Viết 4 phiếu thì phí, nên gộp cả 4 hộp vào **một phiếu**.\n\nGiấy trong hộp không đổi. Chỉ đổi số phiếu đi đọc.",
+          en: "With the subtotals in, the chief accountant looks into the 4 boxes: just a few slips. Four job slips would be a waste, so **one slip** takes all 4 boxes.\n\nThe slips stay where they are. Only the number of job slips changes.",
         },
       },
       sources: flowDoc("1.10, 1.11"),
@@ -478,8 +474,8 @@ top2.show()                                # action: the job starts here
       },
       everyday: {
         body: {
-          vi: "Mỗi người làm phần mình trước, chỉ chuyển đi những con số đã gọn, rồi mới gom về một chỗ. Ba thùng hóa đơn thành một báo cáo 4 dòng.",
-          en: "Everyone works on their own part first, passes on only short totals, and then the numbers meet in one place. Three boxes of receipts become a 4-line report.",
+          vi: "Mỗi phiếu làm phần của nó trước, chỉ chuyển đi những con số đã gọn, rồi mới gom về một chỗ. Ba thùng hóa đơn thành một báo cáo 4 dòng.",
+          en: "Every job slip does its own part first and passes on only short totals, and then the numbers meet in one place. Three boxes of receipts become a 4-line report.",
         },
       },
       state: {

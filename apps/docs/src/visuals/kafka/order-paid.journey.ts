@@ -176,7 +176,7 @@ export const orderPaidJourney = defineJourney({
         blocks: [
           "Tin có cùng khóa thì vào cùng partition. Kafka chỉ bảo đảm thứ tự **trong một partition**, không bảo đảm giữa các partition.",
           { table: { caption: "Tin nào vào đâu (ví dụ minh họa)", columns: ["Partition", "Tin"], rows: [["p0", "đơn 5 đã tạo, đơn 5 trả tiền"], ["p1", "đơn 7 đã tạo, đơn 7 trả tiền"], ["p2", "đơn 6 đã tạo, đơn 8 đã tạo"]], hero: 1 } },
-          { limit: "**Chỗ ví dụ rút gọn:** số partition ở đây được gán sẵn để dễ theo dõi, không phải kết quả hash thật. Bên gửi cũng thường gom nhiều tin thành lô; cảnh vẽ từng tin một." },
+          "Số partition trong bảng được gán sẵn để dễ theo dõi. Trên Kafka thật, partition tính từ hash của khóa, và bên gửi thường gom nhiều tin thành một lô rồi mới gửi.",
         ],
       },
     },
@@ -205,7 +205,7 @@ export const orderPaidJourney = defineJourney({
         title: "Bản sao theo kịp", claim: DOCS, sources: [DESIGN],
         blocks: [
           "Những bản sao theo kịp leader được gọi là **ISR**. Leader giữ danh sách này. Bản nào tụt lại quá lâu thì bị đưa ra khỏi danh sách.",
-          { limit: "**Chỗ ví dụ không đúng:** hình vẽ như có xe chở tin tới từng máy. Thật ra các bản sao tự hỏi leader để lấy tin về." },
+          "Leader không tự gửi tin đi. Broker 1 và broker 3 **tự hỏi leader** rồi lấy tin mới về; hai chiếc xe trong cảnh là chuyến đi lấy đó.",
         ],
       },
     },
@@ -227,7 +227,7 @@ export const orderPaidJourney = defineJourney({
         blocks: [
           "Tin được coi là committed khi mọi bản trong ISR đã ghi nó. Bên đọc chỉ thấy tin committed. Tin committed còn đó chừng nào còn ít nhất một bản trong ISR sống.",
           "Cấu hình giả định của ví dụ: 3 bản, `acks=all`, `min.insync.replicas=2`.",
-          { limit: "**Dễ hiểu nhầm:** `acks=all` chờ các bản **đang theo kịp**, không phải luôn đủ 3 bản. `min.insync.replicas=2` đặt mức tối thiểu: ít hơn 2 bản thì bên gửi nhận lỗi." },
+          "`acks=all` chờ các bản **đang theo kịp**, không phải luôn đủ 3 bản. `min.insync.replicas=2` đặt mức tối thiểu: ít hơn 2 bản thì bên gửi nhận lỗi.",
         ],
       },
     },
@@ -267,7 +267,7 @@ export const orderPaidJourney = defineJourney({
         title: "Đọc là lấy bản sao", claim: DOCS, sources: [INTRO, DESIGN],
         blocks: [
           "Consumer chủ động hỏi broker, nên mỗi ứng dụng đọc theo tốc độ của mình. Nó hỏi liên tục; cảnh chỉ vẽ một lần.",
-          { limit: "**Chỗ ví dụ không đúng:** nhận thư ở bưu điện thì thư rời đi. Ở Kafka thư vẫn nằm lại, và ứng dụng khác vẫn đọc được." },
+          "Thứ giao hàng cầm về là **bản sao**. Tin gốc vẫn nằm nguyên trong partition, nên ứng dụng khác vẫn đọc được.",
         ],
       },
     },
@@ -315,7 +315,7 @@ export const orderPaidJourney = defineJourney({
           ["Cấu hình", "`acks=all`, `min.insync.replicas=2`"],
         ],
       },
-      { limit: "**Chưa chạy thử trên Kafka thật.** Các tin và số partition là ví dụ. Cách Kafka hoạt động lấy từ tài liệu chính thức." },
+      "**Chưa chạy thử trên Kafka thật.** Các tin và số partition là ví dụ. Cách Kafka hoạt động lấy từ tài liệu chính thức.",
     ],
   },
 })

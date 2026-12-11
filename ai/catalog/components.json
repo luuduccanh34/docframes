@@ -84,7 +84,7 @@
       "name": "Analogy",
       "package": "@docframes/learn",
       "use": "Everyday analogy for an abstract idea, optionally with a real ↔ tech mapping table. Fix a comparison that misleads; breaks is the last resort.",
-      "mdx": "<Analogy icon=\"mailbox\" title=\"Shuffle is like a post office\" labels={{ real: \"Post office\", tech: \"Spark\" }} mapping={[{ real: \"Postcode\", tech: \"hash(key) % partitions\" }]} breaks=\"…\">…</Analogy>"
+      "mdx": "<Analogy icon=\"mailbox\" title=\"Shuffle is like a post office\" labels={{ real: \"Post office\", tech: \"Spark\" }} mapping={[{ real: \"Postcode\", tech: \"hash(key) % partitions\" }]}>…</Analogy>"
     },
     {
       "name": "Callout",

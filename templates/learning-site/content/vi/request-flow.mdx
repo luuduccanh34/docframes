@@ -8,6 +8,6 @@ prerequisites: [index]
 
 <StepPlayer id="request-flow" />
 
-<Analogy icon="utensils" title="Cache giống quầy món làm sẵn" labels={{ real: "Nhà hàng", tech: "Hệ thống" }} mapping={[{ real: "Quầy món làm sẵn", tech: "Cache" }, { real: "Bếp", tech: "Database" }, { real: "Món để quá lâu phải bỏ", tech: "TTL hết hạn" }]}>
-  Chỗ ví von không còn đúng: món ăn hết thì thôi, còn cache có thể trả dữ liệu cũ nếu database đã đổi.
+<Analogy icon="utensils" title="Cache giống quầy món làm sẵn" labels={{ real: "Nhà hàng", tech: "Hệ thống" }} mapping={[{ real: "Quầy món làm sẵn", tech: "Cache" }, { real: "Bếp", tech: "Database" }, { real: "Món để quá lâu phải bỏ", tech: "TTL hết hạn" }, { real: "Bếp đã đổi công thức, quầy vẫn bày món cũ", tech: "Cache trả dữ liệu cũ" }]}>
+  Món có sẵn ở quầy thì lấy ngay, khỏi chờ bếp. Đổi lại, khi bếp đổi công thức, quầy vẫn bày món cũ cho tới lúc món đó bị bỏ.
 </Analogy>

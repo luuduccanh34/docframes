@@ -9,8 +9,8 @@ part: what
 
 <Glance
   is="A distributed compute engine: it takes a query, splits the work across machines, runs it in parallel and gathers the result."
-  does="Reads data from storage (Parquet, tables, Kafka), filters, joins and aggregates it, then writes result tables back."
-  where="Between the data store and whoever uses the results. Spark has no storage of its own."
+  does="Reads data from storage, from Kafka or straight from the source database, filters, joins and aggregates it, then writes result tables out."
+  where="Between where the data is (sources, storage) and whoever uses the results. Spark has no storage of its own."
   notFor="Data that fits on one machine, row-by-row transactions, or instant answers for individual users."
 />
 
@@ -20,10 +20,12 @@ To read the whole topic as a book with pictures, a story and figures to try:
 
 ## Where Spark sits
 
-A data system runs from sources, through ingestion, into storage, and on to reports. Spark does the transformation: it takes raw data out of storage, computes, and writes back tables that are ready to use. Click a box to see its role.
+A data system runs from sources, through ingestion, into storage, and on to reports. Spark does the transformation: it takes raw data, computes, and writes back tables that are ready to use.
+
+That raw data usually sits in storage, but Spark can also **read straight from the source**, such as the receipts table in a store database. Click a box to see its role.
 
 <Diagram id="spark-place" />
 
 <Callout variant="note" title="Two common mix-ups">
-  Spark is not where data is stored, and it is not a system that answers user requests one by one. It is a guest of the store: read, compute, write back.
+  Spark is not where data is stored, and it is not a system that answers user requests one by one. It reads data from elsewhere, computes, and writes the result elsewhere.
 </Callout>

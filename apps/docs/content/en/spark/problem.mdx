@@ -24,12 +24,12 @@ The data is too big for one machine's memory and too much for one machine to rea
     { real: "Chief accountant: plans and hands out work", tech: "Driver" },
     { real: "Clerks: a few boxes each", tech: "Executor" },
     { real: "One box of receipts", tech: "Partition" },
+    { real: "A job slip: what to do with one box, handed in when done", tech: "Task" },
     { real: "Sorting slips into labeled boxes, then collecting", tech: "Shuffle" },
     { real: "A log of who did which box", tech: "Lineage" },
   ]}
-  breaks="real clerks remember their work. A Spark task is gone when it ends, and any machine can redo it."
 >
-  One person flipping through every receipt, looking up the region and adding to a ledger would need decades. Being better at it does not help. The work has to be split, and once it is split, there must be a correct way to bring it back together.
+  One person flipping through every receipt, looking up the region and adding to a ledger would need decades. Being better at it does not help. The work has to be split, and once it is split, there must be a correct way to bring it back together. The chief accountant writes one **job slip** per box. The slip says everything to do, so anyone holding it gets the same result, and each clerk can hold a few slips at once.
 </Analogy>
 
 ## From difficulty to design
@@ -42,7 +42,7 @@ Each part of Spark answers one difficulty of that office.
     { label: "Too much for one reader", values: ["One box each, all at once", "One task per partition"] },
     { label: "Moving paper between desks is slow", values: ["Subtotal at your own desk first", "Filter early, partial_sum before the shuffle"] },
     { label: "Opening boxes nobody needs", values: ["Write the plan before opening any", "Lazy evaluation and Catalyst"] },
-    { label: "Someone leaves halfway", values: ["Hand out only that person's boxes again", "Re-run tasks from lineage"] },
+    { label: "Someone leaves halfway", values: ["Hand only that person's job slips to someone else", "Re-run tasks from lineage"] },
     { label: "The plan guessed the volume wrong", values: ["Look at the real pile, then re-split", "AQE"] },
   ]}
 />
