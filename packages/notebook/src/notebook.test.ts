@@ -25,7 +25,21 @@ describe("the Spark notebook", () => {
     expect(broken(() => {})).toBe("")
     expect(advice(() => {})).toBe("")
   })
-  it("says which files it opens", () => expect(refsOf(sparkNotebook)).toEqual({ journeys: ["supermart"], changes: ["spark-versions"], pages: [] }))
+  it("says which files it opens", () => expect(refsOf(sparkNotebook)).toEqual({ journeys: ["supermart"], changes: ["spark-versions"], pages: [], diagrams: [] }))
+  it("shows a site diagram, and checks its id", () => {
+    const withDiagram = changed((n) => chapter(n, "overview").blocks.unshift({ diagram: "spark-architecture" }))
+    expect(refsOf(withDiagram).diagrams).toEqual(["spark-architecture"])
+    const known = { journeys: ["supermart"], changes: ["spark-versions"], diagrams: ["spark-architecture"] }
+    expect(say(checkNotebook(withDiagram, known))).toBe("")
+    expect(say(checkNotebook(changed((n) => chapter(n, "overview").blocks.unshift({ diagram: "spark-architectur" })), known))).toContain('Unknown diagram "spark-architectur"')
+  })
+  it("takes a site diagram as the architecture chapter's picture", () => {
+    const known = { journeys: ["supermart"], changes: ["spark-versions"], diagrams: ["spark-architecture"] }
+    const architecture = (n: Notebook) => n.chapters.find((c) => c.part === "architecture")!
+    const without = (n: Notebook) => (architecture(n).blocks = architecture(n).blocks.filter((b) => typeof b === "string" || !("drawing" in b)), (n.drawings = []))
+    expect(say(checkNotebook(changed(without), known))).toContain("The architecture chapter has no drawing.")
+    expect(say(checkNotebook(changed((n) => (without(n), architecture(n).blocks.unshift({ diagram: "spark-architecture" }))), known))).toBe("")
+  })
 })
 
 describe("pages of the content folder", () => {

@@ -41,6 +41,8 @@ export const diagramNodeSchema = z
     explanation: localizedSchema.optional(),
     /** Id of another diagram that shows the inside of this node. */
     drilldown: idSchema.optional(),
+    /** Slug of a content page that documents this node, e.g. vertex/docs/agent-studio. Clicking the node opens it in a side panel. */
+    docs: z.string().min(1).optional(),
     /** Group (boundary) this node belongs to. */
     group: idSchema.optional(),
     /** Grid position (layout.mode = "grid"). Column and row, 0-based, may be fractional. */
@@ -72,6 +74,8 @@ export const diagramGroupSchema = z
     label: localizedSchema,
     /** region: a machine/cluster/network. stage: a phase in time. */
     variant: z.enum(["region", "stage"]).default("region"),
+    /** Id of a group that draws around this one, e.g. a product around its layers. Its box wraps every child group. */
+    parent: idSchema.optional(),
   })
   .strict()
 

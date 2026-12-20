@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 import {
   Background,
   BackgroundVariant,
@@ -48,6 +49,8 @@ export type DiagramProps = {
   state?: DiagramState
   /** Looks up diagrams for node drilldowns. */
   resolve?: (id: string) => DiagramIR | undefined
+  /** Rendered content pages by slug, for nodes with `docs`. A node whose page is here opens it in a panel on the right. */
+  docs?: Record<string, DiagramDocsPage>
   /** Default "full". */
   interaction?: DiagramInteraction
   /**
@@ -67,6 +70,9 @@ export type DiagramProps = {
   className?: string
 }
 
+/** A content page, already rendered, that documents a node. */
+export type DiagramDocsPage = { title: string; description?: string; body: ReactNode }
+
 export function Diagram(props: DiagramProps) {
   return (
     <ReactFlowProvider>
@@ -79,6 +85,7 @@ function DiagramInner({
   diagram: root,
   state,
   resolve,
+  docs = {},
   interaction = "full",
   mode: modeProp,
   onModeChange,
@@ -142,16 +149,30 @@ function DiagramInner({
     : 360
   const canvasHeight = height ?? autoHeight
 
+  // Escape closes the docs panel first, then the expanded view
+  const docsOpen = useRef(false)
+  const docsWanted = Boolean(selectedId && diagram.nodes.find((n) => n.id === selectedId)?.docs)
+  docsOpen.current = docsWanted
   useEffect(() => {
-    if (!expanded) return
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false)
+    if (!expanded && !docsWanted) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      if (docsOpen.current) setSelectedId(null)
+      else setExpanded(false)
+    }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [expanded])
+  }, [expanded, docsWanted])
 
   const nodes = useMemo(() => {
+    // outer groups first and lower, so a parent sits behind its children
+    const depth = (id: string, n = 0): number => {
+      const parent = diagram.groups.find((g) => g.id === id)?.parent
+      return parent && n < diagram.groups.length ? depth(parent, n + 1) : n
+    }
     const groupNodes: GroupFlowNode[] = diagram.groups
       .filter((g) => layout.groups[g.id] && !resolved.hidden(g.id))
+      .sort((a, b) => depth(a.id) - depth(b.id))
       .map((group) => {
         const box = layout.groups[group.id]!
         return {
@@ -160,7 +181,7 @@ function DiagramInner({
           position: { x: box.x, y: box.y },
           data: { group, status: resolved.status(group.id), locale },
           style: { width: box.w, height: box.h },
-          zIndex: -1,
+          zIndex: depth(group.id) - 10,
           selectable: false,
           draggable: false,
           focusable: false,
@@ -170,7 +191,7 @@ function DiagramInner({
       .filter((n) => !resolved.hidden(n.id))
       .map((node) => {
         const box = layout.nodes[node.id]!
-        const interactive = canInspect && Boolean(node.explanation || node.drilldown)
+        const interactive = canInspect && Boolean(node.explanation || node.drilldown || (node.docs && docs[node.docs]))
         return {
           id: node.id,
           type: "docframes",
@@ -271,6 +292,16 @@ function DiagramInner({
 
   const selected = diagram.nodes.find((n) => n.id === selectedId)
   const drillTarget = selected?.drilldown ? resolve?.(selected.drilldown) : undefined
+  const docsPage = selected?.docs ? docs[selected.docs] : undefined
+  const drill = drillTarget
+    ? () => {
+        setStack([...stack, drillTarget])
+        setSelectedId(null)
+        canvasRef.current?.focus({ preventScroll: true })
+      }
+    : undefined
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const kindsPresent = NODE_KINDS.filter((k) => diagram.nodes.some((n) => n.kind === k))
   const hasPackets = edges.some((e) => e.data?.packet)
   const showMotion = canSwitchMode && (hasPackets || keepMotionControls)
@@ -282,6 +313,7 @@ function DiagramInner({
       data-focus={resolved.hasFocus || undefined}
       data-expanded={expanded || undefined}
       data-pan={canPan || undefined}
+      data-docs={docsPage ? "" : undefined}
     >
       <EdgeMarkers id={markerId} />
       {expanded ? <div className="docframes-diagram__backdrop" onClick={() => setExpanded(false)} aria-hidden /> : null}
@@ -400,7 +432,7 @@ function DiagramInner({
         </ReactFlow>
 
         <AnimatePresence>
-          {selected ? (
+          {selected && !docsPage ? (
             <motion.aside
               key={selected.id}
               className="docframes-explain"
@@ -417,23 +449,44 @@ function DiagramInner({
                 }
               }}
             >
-              <ExplainPanel
-                node={selected}
-                onClose={closeExplain}
-                onDrill={
-                  drillTarget
-                    ? () => {
-                        setStack([...stack, drillTarget])
-                        setSelectedId(null)
-                        canvasRef.current?.focus({ preventScroll: true })
-                      }
-                    : undefined
-                }
-              />
+              <ExplainPanel node={selected} onClose={closeExplain} onDrill={drill} />
             </motion.aside>
           ) : null}
         </AnimatePresence>
       </div>
+
+      {mounted
+        ? createPortal(
+            <AnimatePresence>
+              {selected && docsPage ? (
+                <motion.aside
+                  key="docs"
+                  className="docframes-docs"
+                  initial={{ x: "100%" }}
+                  animate={{ x: 0, transition: { duration: reduced ? 0 : 0.22, ease: [0.2, 0, 0, 1] } }}
+                  exit={{ x: "100%", transition: { duration: reduced ? 0 : 0.16 } }}
+                  aria-label={docsPage.title}
+                  tabIndex={-1}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      e.stopPropagation()
+                      closeExplain()
+                    }
+                  }}
+                  ref={(el: HTMLElement | null) => {
+                    if (el && openedByKeyboard.current) {
+                      openedByKeyboard.current = false
+                      el.focus({ preventScroll: true })
+                    }
+                  }}
+                >
+                  <DocsPanel key={selected.id} node={selected} page={docsPage} onClose={closeExplain} onDrill={drill} />
+                </motion.aside>
+              ) : null}
+            </AnimatePresence>,
+            document.body,
+          )
+        : null}
 
       {showLegend && kindsPresent.length > 1 ? (
         <figcaption className="docframes-legend">
@@ -475,6 +528,37 @@ function ExplainPanel({ node, onClose, onDrill }: { node: DiagramNode; onClose: 
           <ChevronRight size={14} aria-hidden />
         </button>
       ) : null}
+    </div>
+  )
+}
+
+/** A node's own documentation page, beside the diagram. Stays open while the reader clicks other nodes. */
+function DocsPanel({ node, page, onClose, onDrill }: { node: DiagramNode; page: DiagramDocsPage; onClose: () => void; onDrill?: () => void }) {
+  const { tr, m } = useT()
+  return (
+    <div className="docframes-docs__inner">
+      <div className="docframes-docs__head">
+        <span className="docframes-explain__icon" style={{ color: `var(--kind-${node.kind}-ink)` }}>
+          <Icon name={node.icon ?? iconForKind(node.kind)} size={16} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="docframes-docs__title">{page.title}</p>
+          {node.sublabel ? <p className="docframes-explain__sub">{tr(node.sublabel)}</p> : null}
+        </div>
+        <button type="button" className="docframes-icon-btn" onClick={onClose} aria-label={m("close")}>
+          <X size={16} />
+        </button>
+      </div>
+      <div className="docframes-docs__scroll">
+        {page.description ? <p className="docframes-docs__lead">{page.description}</p> : null}
+        <div className="docframes-docs__body docframes-prose">{page.body}</div>
+        {onDrill ? (
+          <button type="button" className="docframes-explain__drill" onClick={onDrill}>
+            {m("openInside")}
+            <ChevronRight size={14} aria-hidden />
+          </button>
+        ) : null}
+      </div>
     </div>
   )
 }

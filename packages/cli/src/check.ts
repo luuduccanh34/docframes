@@ -61,6 +61,12 @@ export async function check(site: string, strict: boolean): Promise<number> {
       if (!slugs.has(slug)) findings.push({ level: "error", path: `src/visuals/${file}`, message: `notebook "${id}" holds "${slug}", which is not a page.`, hint: "Use the page's slug, for example spark/what." })
     }
   }
+  // pages a diagram node opens as its docs
+  for (const [id, { value, file }] of diagrams) {
+    for (const node of value.nodes) {
+      if (node.docs && !slugs.has(node.docs)) findings.push({ level: "error", path: `src/visuals/${file}`, message: `diagram "${id}" node "${node.id}" opens "${node.docs}" as docs, which is not a page.`, hint: "Write that page in content/, or use the slug of one that exists." })
+    }
+  }
   for (const [kind, map] of Object.entries({ diagram: diagrams, flow: flows, changes, journey: journeys, notebook: notebooks })) {
     for (const [id, { value, file }] of map) {
       if (/\bTODO\b/.test(JSON.stringify(value))) findings.push({ level: "error", path: `src/visuals/${file}`, message: `${kind} "${id}" still contains TODO.`, hint: "Write the content, or ask for the missing facts." })

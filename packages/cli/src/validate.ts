@@ -89,7 +89,7 @@ export async function validate(dir: string, strict = false): Promise<number> {
   for (const [id, { value, file }] of flows) report(file, `flow "${id}"`, validateFlow(value, record).issues, () => adviseFlow(value))
   for (const [id, { value, file }] of changes) report(file, `changes "${id}"`, validateChanges(value, record).issues, () => adviseChanges(value))
   for (const [id, { value, file }] of journeys) report(file, `journey "${id}"`, checkJourney(value), () => adviseJourney(value))
-  const known = { journeys: [...journeys.keys()], changes: [...changes.keys()] }
+  const known = { journeys: [...journeys.keys()], changes: [...changes.keys()], diagrams: ids }
   for (const [id, { value, file }] of notebooks) report(file, `notebook "${id}"`, checkNotebook(value, known), () => adviseNotebook(value))
 
   const summary = `${diagrams.size} diagram(s), ${flows.size} flow(s), ${changes.size} changes file(s), ${journeys.size} journey(s), ${notebooks.size} notebook(s)`

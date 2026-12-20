@@ -30,8 +30,9 @@ export function defineNotebooks(notebooks: readonly Notebook[]): Record<string, 
 }
 
 /** Ids of other data files this notebook opens. A site passes only these to the page. */
-export function refsOf(notebook: Notebook): { journeys: string[]; changes: string[]; pages: string[] } {
+export function refsOf(notebook: Notebook): { journeys: string[]; changes: string[]; pages: string[]; diagrams: string[] } {
   return {
+    diagrams: notebook.chapters.flatMap((c) => c.blocks.flatMap((b) => (typeof b === "object" && "diagram" in b ? b.diagram : []))),
     pages: notebook.chapters.flatMap((c) => c.pages ?? []),
     journeys: notebook.chapters.flatMap(journeysOf),
     changes: notebook.chapters.flatMap((c) => c.blocks.flatMap((b) => (typeof b === "object" && "versions" in b ? b.versions : []))),
@@ -43,7 +44,7 @@ const has = <K extends string>(b: Block, key: K): b is Extract<Block, Record<K, 
 const figures = (c: Chapter): { figure: Figure; path: string }[] => c.blocks.flatMap((b, i) => (has(b, "figure") ? { figure: b.figure, path: `blocks[${i}].figure` } : []))
 
 /** Errors: the book would be incomplete, broken, or say something false. */
-export function checkNotebook(notebook: Notebook, known?: { journeys: readonly string[]; changes: readonly string[]; pages?: readonly string[] }): Issue[] {
+export function checkNotebook(notebook: Notebook, known?: { journeys: readonly string[]; changes: readonly string[]; pages?: readonly string[]; diagrams?: readonly string[] }): Issue[] {
   const { chapters, drawings } = notebook
   const issues: Issue[] = []
   const bad = (path: string, message: string, hint?: string) => void issues.push({ path, message, hint })
@@ -87,9 +88,9 @@ export function checkNotebook(notebook: Notebook, known?: { journeys: readonly s
     if (chapter.journey && !chapter.blocks.some((b) => has(b, "hero"))) bad(`${path}.blocks`, "Nothing on the page opens the journey.", "Add { hero: \"who it is, and what to do\" }.")
     if (!chapter.journey && chapter.blocks.some((b) => has(b, "hero"))) bad(`${path}.blocks`, "{ hero } opens the 3D journey, but the chapter has none.", "Set journey to the id of a *.journey.ts file, or drop the block.")
     if (chapter.part === "data-flow" && !own.length && !figures(chapter).some(({ figure }) => figure.how === "steps" || figure.how === "run")) bad(path, "The data flow shows no data moving.", 'Set journey, or add a figure with how: "steps" or "run".')
-    if (chapter.part === "architecture" && !chapter.blocks.some((b) => has(b, "drawing"))) bad(`${path}.blocks`, "The architecture chapter has no drawing.", 'Add { drawing: "<id>" } and describe it in drawings.')
+    if (chapter.part === "architecture" && !chapter.blocks.some((b) => has(b, "drawing") || has(b, "diagram"))) bad(`${path}.blocks`, "The architecture chapter has no drawing.", 'Add { drawing: "<id>" } and describe it in drawings, or show a site diagram with { diagram: "<id>" }.')
     if (chapter.part === "intro") {
-      for (const [key, hint] of [["answers", "3 to 5 questions the reader can answer afterwards."], ["figure", "A figure to try at once, so the reader learns how to operate the book."], ["claims", "{ claims: true } explains the trust labels."], ["ways", "Two routes: from the start, and the ten-minute one."]] as const)
+      for (const [key, hint] of [["answers", "2 to 5 questions the reader can answer afterwards."], ["figure", "A figure to try at once, so the reader learns how to operate the book."], ["claims", "{ claims: true } explains the trust labels."], ["ways", "Two routes: from the start, and the ten-minute one."]] as const)
         if (!chapter.blocks.some((b) => has(b, key))) bad(`${path}.blocks`, `The intro has no { ${key} }.`, hint)
     }
 
@@ -97,6 +98,7 @@ export function checkNotebook(notebook: Notebook, known?: { journeys: readonly s
       const at = `${path}.blocks[${j}]`
       if (has(b, "drawing")) need(`${at}.drawing`, b.drawing, drawings.map((d) => d.id), "drawing")
       if (has(b, "versions") && known) need(`${at}.versions`, b.versions, known.changes, "changes file")
+      if (has(b, "diagram") && known?.diagrams) need(`${at}.diagram`, b.diagram, known.diagrams, "diagram")
       if (has(b, "flows")) b.flows.forEach((f, k) => need(`${at}.flows[${k}].journey`, f.journey, chapters.flatMap(journeysOf), "journey of this book"))
       if (has(b, "ways")) b.ways.forEach((w, k) => need(`${at}.ways[${k}].to`, w.to, chapters.flatMap((c) => [c.id, ...(c.story ? [`${c.id}/story`] : []), ...(c.pages ?? []).map((x) => `${c.id}/${leafOf(x)}`)]), "page"))
       const tables = has(b, "table") ? [b.table] : has(b, "more") ? b.more.blocks.flatMap((x) => (typeof x === "object" && "table" in x ? x.table : [])) : []
@@ -185,7 +187,7 @@ const wordsIn = (b: Block): number => {
   if ("columns" in b) return b.columns.reduce((n, c) => n + words(c.title) + c.items.reduce((m, x) => m + words(x), 0), 0)
   return 0
 }
-const isFigure = (b: Block) => has(b, "figure") || has(b, "drawing") || has(b, "versions") || has(b, "hero") || has(b, "flows")
+const isFigure = (b: Block) => has(b, "figure") || has(b, "drawing") || has(b, "diagram") || has(b, "versions") || has(b, "hero") || has(b, "flows")
 
 /** Warnings: it works, but it is heavier than a notebook should be, or a number lacks its source. */
 export function adviseNotebook(notebook: Notebook): Issue[] {

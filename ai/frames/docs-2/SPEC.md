@@ -82,7 +82,7 @@ Luật:
 Trang đầu tiên khi bấm **Bắt đầu đọc**. Đọc xong trong một phút. Gồm đúng năm ý:
 
 1. Cuốn sổ này dành cho ai, cần biết gì trước.
-2. Đọc xong thì trả lời được những câu nào (3–5 câu).
+2. Đọc xong thì trả lời được những câu nào (2–5 câu).
 3. Ví dụ xuyên suốt là gì, ai là nhân vật chính.
 4. Cách điều khiển: lật trang, kéo thử, đọc dạng truyện, mở hành trình 3D. **Người đọc thử ngay trên trang**, không chỉ đọc chữ.
 5. Các nhãn độ tin cậy nghĩa là gì: đã đo, theo release notes, minh họa, kiến thức nền.
@@ -241,7 +241,7 @@ Trả lời đủ 16 câu trước khi dựng. Không có nguồn thì **hỏi l
 |---|---|---|
 | 1 | Cuốn sổ trả lời một câu hỏi lớn nào? | Bìa |
 | 2 | Dành cho ai, cần biết gì trước? | Giới thiệu |
-| 3 | Đọc xong trả lời được 3–5 câu nào? | Giới thiệu |
+| 3 | Đọc xong trả lời được 2–5 câu nào? | Giới thiệu |
 | 4 | Ví dụ xuyên suốt và nhân vật chính là gì? | Cả cuốn |
 | 5 | Thế giới đời thường nào? Đồ vật nào lên bìa? | Bìa, truyện |
 | 6 | Có những mục nào, mỗi mục trả lời câu gì, mấy phút? | Mục lục |

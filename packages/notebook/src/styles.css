@@ -231,6 +231,10 @@
   .ln-ticket strong { font: 800 5rem/1 var(--ln-display); text-align: center; padding-top: 0.75rem; }
   .ln-ticket small { text-align: center; padding-bottom: 0.9rem; font-size: 0.9375rem; }
 
+  /* ---- a site diagram inside a page: as wide as the drawing */
+  /* centred with margins, not translate: a transform would trap the diagram's fixed, expanded view inside this box */
+  .ln-diagram { --w: min(100vw - 2.5rem, 68rem); width: var(--w); margin: 2rem 0 2.5rem calc(50% - var(--w) / 2) !important; }
+
   /* ---- exploded drawing: one line colour plus the accent */
   .ln-drawing { width: min(100vw - 2.5rem, 68rem); margin: 2rem 0 2.5rem 50% !important; translate: -50% 0; display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 2rem; align-items: center; }
   .ln-drawing .ln-plan { min-width: 0; }

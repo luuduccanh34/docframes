@@ -30,6 +30,7 @@ export function computeLayout(diagram: Diagram): Layout {
     g.setGraph({ rankdir: diagram.layout.direction, nodesep: 40, ranksep: 88, marginx: 0, marginy: 0 })
     g.setDefaultEdgeLabel(() => ({}))
     for (const group of diagram.groups) g.setNode(`group:${group.id}`, {})
+    for (const group of diagram.groups) if (group.parent) g.setParent(`group:${group.id}`, `group:${group.parent}`)
     for (const node of diagram.nodes) {
       g.setNode(node.id, { width: NODE_W, height: NODE_H })
       if (node.group) g.setParent(node.id, `group:${node.group}`)
@@ -42,21 +43,28 @@ export function computeLayout(diagram: Diagram): Layout {
     }
   }
 
+  // a group wraps its own nodes and the boxes of its child groups
   const groups: Record<string, Box> = {}
-  for (const group of diagram.groups) {
-    const members = diagram.nodes.filter((n) => n.group === group.id).map((n) => nodes[n.id]!)
-    if (!members.length) continue
+  const boxOf = (id: string, seen: string[] = []): Box | undefined => {
+    if (id in groups) return groups[id]
+    if (seen.includes(id)) return undefined
+    const members = [
+      ...diagram.nodes.filter((n) => n.group === id).map((n) => nodes[n.id]!),
+      ...diagram.groups.filter((c) => c.parent === id).flatMap((c) => boxOf(c.id, [...seen, id]) ?? []),
+    ]
+    if (!members.length) return undefined
     const minX = Math.min(...members.map((b) => b.x))
     const minY = Math.min(...members.map((b) => b.y))
     const maxX = Math.max(...members.map((b) => b.x + b.w))
     const maxY = Math.max(...members.map((b) => b.y + b.h))
-    groups[group.id] = {
+    return (groups[id] = {
       x: minX - GROUP_PAD,
       y: minY - GROUP_PAD - GROUP_LABEL,
       w: maxX - minX + GROUP_PAD * 2,
       h: maxY - minY + GROUP_PAD * 2 + GROUP_LABEL,
-    }
+    })
   }
+  for (const group of diagram.groups) boxOf(group.id)
 
   return { nodes, groups }
 }

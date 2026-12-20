@@ -105,3 +105,41 @@ describe("state", () => {
     expect(layout.nodes.executor!.x).toBeGreaterThan(layout.nodes.driver!.x)
   })
 })
+
+describe("group.parent", () => {
+  const nested = {
+    ...base,
+    layout: { mode: "grid" },
+    groups: [{ id: "platform", label: "Platform" }, { id: "layer", label: "Layer", parent: "platform" }],
+    nodes: [
+      { id: "driver", kind: "service", label: "Driver", group: "layer", pos: { col: 0, row: 0 } },
+      { id: "executor", kind: "compute", label: "Executor", group: "platform", pos: { col: 1, row: 1 } },
+    ],
+  }
+  it("accepts a group whose only members are child groups", () => {
+    expect(validateDiagram({ ...nested, nodes: [{ ...nested.nodes[0], group: "layer" }], edges: [] }).ok).toBe(true)
+  })
+  it("draws the parent around its child groups and own nodes", () => {
+    const result = validateDiagram(nested)
+    if (!result.ok) throw new Error("invalid")
+    const { groups } = computeLayout(result.value)
+    const [outer, inner] = [groups.platform!, groups.layer!]
+    expect(outer.x).toBeLessThan(inner.x)
+    expect(outer.y).toBeLessThan(inner.y)
+    expect(outer.x + outer.w).toBeGreaterThan(inner.x + inner.w)
+  })
+  it("rejects an unknown parent and a loop", () => {
+    const unknown = validateDiagram({ ...nested, groups: [nested.groups[0], { ...nested.groups[1], parent: "platfrom" }] })
+    expect(unknown.ok).toBe(false)
+    const loop = validateDiagram({ ...nested, groups: [{ ...nested.groups[0], parent: "layer" }, nested.groups[1]] })
+    expect(loop.ok).toBe(false)
+  })
+})
+
+describe("node.docs", () => {
+  it("accepts a page slug that documents a node", () => {
+    const result = validateDiagram({ ...base, nodes: [{ ...base.nodes[0], docs: "vertex/docs/agent-studio" }, base.nodes[1]] })
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.value.nodes[0]?.docs).toBe("vertex/docs/agent-studio")
+  })
+})

@@ -139,8 +139,20 @@ export function checkDiagram(diagram: Diagram, knownDiagramIds?: readonly string
   })
 
   diagram.groups.forEach((group, i) => {
-    if (!diagram.nodes.some((n) => n.group === group.id)) {
-      issues.push({ path: `groups[${i}]`, message: `Group "${group.id}" has no nodes.`, hint: "Set node.group on its members or remove the group." })
+    if (!diagram.nodes.some((n) => n.group === group.id) && !diagram.groups.some((c) => c.parent === group.id)) {
+      issues.push({ path: `groups[${i}]`, message: `Group "${group.id}" has no nodes.`, hint: "Set node.group on its members, give it child groups with parent, or remove the group." })
+    }
+    if (group.parent && !groupIds.includes(group.parent)) {
+      issues.push({ path: `groups[${i}].parent`, message: `Unknown group "${group.parent}".`, hint: `${didYouMean(group.parent, groupIds)}Declare it in "groups".` })
+    }
+    // a parent chain must end
+    const chain = [group.id]
+    for (let p = group.parent; p; p = diagram.groups.find((g) => g.id === p)?.parent) {
+      if (chain.includes(p)) {
+        issues.push({ path: `groups[${i}].parent`, message: `Group "${group.id}" is inside itself.`, hint: "Break the loop of parent." })
+        break
+      }
+      chain.push(p)
     }
   })
 

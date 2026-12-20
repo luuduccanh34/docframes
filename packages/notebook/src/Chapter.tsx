@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import { Diagram as DiagramView, type DiagramDocsPage } from "@docframes/diagram"
 import type { Diagram } from "@docframes/diagram/schema"
 import type { Changes } from "@docframes/flow/changes"
 import { ClaimTag, Sources } from "@docframes/flow/evidence"
@@ -17,11 +18,13 @@ import { Sheet } from "./Sheet"
 
 /** A changes file and the diagram its steps come from. */
 export type Versions = Record<string, { changes: Changes; diagram: Diagram }>
+/** Diagrams that `{ diagram }` blocks show, plus any they drill down into. */
+export type Diagrams = Record<string, Diagram>
 type Go = (path: string) => void
 const CLAIM_MEANS = { measured: "notebookMeasured", "release-notes": "notebookReleaseNotes", illustration: "notebookIllustration", background: "notebookBackground" } as const
 
 /** The blocks of one chapter. Text goes through the same small markup as flows: `code` and **strong**. */
-export function Chapter({ chapter, notebook, versions, go }: { chapter: ChapterData; notebook: Notebook; versions: Versions; go: Go }) {
+export function Chapter({ chapter, notebook, versions, diagrams = {}, docs = {}, go }: { chapter: ChapterData; notebook: Notebook; versions: Versions; diagrams?: Diagrams; docs?: Record<string, DiagramDocsPage>; go: Go }) {
   const { tr, m } = useT()
   const { hero } = notebook
   const text = (x: Localized) => inline(tr(x))
@@ -51,6 +54,7 @@ export function Chapter({ chapter, notebook, versions, go }: { chapter: ChapterD
     }
     if ("figure" in b) return <Figure key={i} figure={b.figure} mark={hero.mark} />
     if ("drawing" in b) return <Drawing key={i} id={b.drawing} drawings={notebook.drawings} />
+    if ("diagram" in b) return diagrams[b.diagram] ? <div key={i} className="ln-diagram"><DiagramView diagram={diagrams[b.diagram]!} resolve={(id) => diagrams[id]} docs={docs} /></div> : null
     if ("versions" in b) return versions[b.versions] ? <Releases key={i} {...versions[b.versions]!} /> : null
     if ("hero" in b) return (
       <div key={i} className="ln-hero-row">

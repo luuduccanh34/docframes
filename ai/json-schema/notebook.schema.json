@@ -1257,7 +1257,7 @@
                   "type": "object",
                   "properties": {
                     "answers": {
-                      "minItems": 3,
+                      "minItems": 2,
                       "maxItems": 5,
                       "type": "array",
                       "items": {
@@ -5449,6 +5449,19 @@
                   },
                   "required": [
                     "drawing"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "diagram": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    }
+                  },
+                  "required": [
+                    "diagram"
                   ],
                   "additionalProperties": false
                 },

@@ -487,3 +487,56 @@
 .docframes-legend__item span {
   color: var(--muted-foreground);
 }
+
+/* ---------- docs panel: a node's own page, on the right of the screen ---------- */
+.docframes-docs {
+  --docs-w: min(32rem, 100vw);
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  width: var(--docs-w);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  outline: none;
+}
+.docframes-docs__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.docframes-docs__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1rem 1rem 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.docframes-docs__title {
+  font-size: var(--text-base, 1rem);
+  font-weight: 650;
+  line-height: 1.3;
+}
+.docframes-docs__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.25rem 3rem;
+}
+.docframes-docs__lead {
+  margin-bottom: 1rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.docframes-docs__body {
+  font-size: 0.9375rem;
+}
+/* expanded diagram makes room for the panel instead of hiding under it */
+@media (min-width: 900px) {
+  .docframes-diagram[data-expanded][data-docs] {
+    right: calc(min(32rem, 100vw) + 1rem);
+  }
+}

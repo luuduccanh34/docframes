@@ -5,7 +5,7 @@ import type { JourneyData } from "@docframes/journey"
 import { t, type Localized } from "@docframes/i18n"
 import { useT } from "@docframes/i18n/react"
 import type { Book } from "./book3d"
-import { Chapter, Thumb, type Versions } from "./Chapter"
+import { Chapter, Thumb, type Diagrams, type Versions } from "./Chapter"
 import type { Chapter as ChapterData, Notebook as NotebookData, StoryPage } from "./schema"
 import { addressOf, journeyAddress, journeysOf, leafOf, stopsOf } from "./pages"
 import { cssVars, DISPLAY, TAB, toneOf } from "./skin"
@@ -58,12 +58,14 @@ type Props = {
   home?: string
   journeys?: Record<string, JourneyData>
   versions?: Versions
-  /** By slug: every page that `chapters[].pages` names. */
+  /** By id: every diagram that `{ diagram }` blocks show. */
+  diagrams?: Diagrams
+  /** By slug: every page that `chapters[].pages` names, plus the pages its diagrams' nodes open as docs. */
   pages?: Pages
 }
 
 /** A whole doc set as one book. The 3D book shows up between pages; what is read is plain HTML. */
-export function Notebook({ notebook, base, path = "", home, journeys = {}, versions = {}, pages = {} }: Props) {
+export function Notebook({ notebook, base, path = "", home, journeys = {}, versions = {}, diagrams = {}, pages = {} }: Props) {
   const { tr, m, locale } = useT()
   const { chapters, cover, hero } = notebook
   const name = m("notebookName", { title: tr(notebook.title) })
@@ -288,7 +290,7 @@ export function Notebook({ notebook, base, path = "", home, journeys = {}, versi
           </div>
         ) : null}
         {view.at === "contents" ? <Contents {...{ notebook, pages, go, marks, spread, common, book, ready }} /> : null}
-        {view.at === "page" ? <Reading key={view.slug ?? view.i} {...{ notebook, pages, name, go, common, mark, versions, root }} i={view.i} slug={view.slug} /> : null}
+        {view.at === "page" ? <Reading key={view.slug ?? view.i} {...{ notebook, pages, name, go, common, mark, versions, diagrams, root }} i={view.i} slug={view.slug} /> : null}
         {view.at === "story" ? <StoryView {...{ notebook, go, common, turnStory, flat }} i={view.i} n={view.n} /> : null}
       </div>
       {journey ? <Suspense fallback={null}><Journey journey={journey} home={`${base}/${from.current ?? chapter!.id}`} /></Suspense> : null}
@@ -384,7 +386,7 @@ function PageList({ chapter, pages, go, read = [], full }: { chapter: ChapterDat
   )
 }
 
-function Reading({ notebook, pages, name, i, slug, go, common, mark, versions, root }: { notebook: NotebookData; pages: Pages; name: string; i: number; slug?: string; go: Go; common: Common; mark(change: Change): void; versions: Versions; root: { current: HTMLDivElement | null } }) {
+function Reading({ notebook, pages, name, i, slug, go, common, mark, versions, diagrams, root }: { notebook: NotebookData; pages: Pages; name: string; i: number; slug?: string; go: Go; common: Common; mark(change: Change): void; versions: Versions; diagrams: Diagrams; root: { current: HTMLDivElement | null } }) {
   const { tr, m } = useT()
   const { chapters } = notebook
   const chapter = chapters[i]!
@@ -423,7 +425,7 @@ function Reading({ notebook, pages, name, i, slug, go, common, mark, versions, r
           </>
         ) : (
           <>
-            <Chapter {...{ chapter, notebook, versions, go }} />
+            <Chapter {...{ chapter, notebook, versions, diagrams, go }} docs={pages} />
             {chapter.pages ? <><h2>{m("notebookMore")}</h2><PageList {...{ chapter, pages, go }} full /></> : null}
           </>
         )}

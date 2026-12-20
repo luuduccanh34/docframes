@@ -176,10 +176,12 @@ export const blockSchema = z.union([
   ...simple,
   z.object({ lead: localizedSchema }).strict(),
   /** Questions the reader can answer afterwards. Intro only. */
-  z.object({ answers: z.array(localizedSchema).min(3).max(5) }).strict(),
+  z.object({ answers: z.array(localizedSchema).min(2).max(5) }).strict(),
   z.object({ columns: z.array(z.object({ title: localizedSchema, items: z.array(localizedSchema).min(1) }).strict()).length(2) }).strict(),
   z.object({ figure: figureSchema }).strict(),
   z.object({ drawing: idSchema }).strict(),
+  /** Id of a *.diagram.ts file: the site's own diagram, with moving packets and clickable nodes. */
+  z.object({ diagram: idSchema }).strict(),
   /** Id of a *.changes.ts file: pick a release, see which steps it changed. */
   z.object({ versions: idSchema }).strict(),
   /** The hero's card, with the button that opens the 3D journey. */

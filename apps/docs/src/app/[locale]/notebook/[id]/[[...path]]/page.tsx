@@ -42,6 +42,16 @@ export default async function Page({ params, searchParams }: Params) {
   const refs = refsOf(notebook)
   const opened = Object.fromEntries(refs.journeys.map((x) => [x, journeys[x]!]))
   const versions = Object.fromEntries(refs.changes.map((x) => [x, { changes: visuals.changes[x]!, diagram: visuals.diagrams[visuals.changes[x]!.diagram]! }]))
+  // a diagram, plus the diagrams it drills down into
+  const shown = new Set<string>()
+  const add = (x: string) => {
+    const d = visuals.diagrams[x]
+    if (!d || shown.has(x)) return
+    shown.add(x)
+    d.nodes.forEach((n) => n.drilldown && add(n.drilldown))
+  }
+  refs.diagrams.forEach(add)
+  const diagrams = Object.fromEntries([...shown].map((x) => [x, visuals.diagrams[x]!]))
   const pages = Object.fromEntries(
     await Promise.all(
       refs.pages.map(async (slug) => {
@@ -61,6 +71,7 @@ export default async function Page({ params, searchParams }: Params) {
         home={`/${locale}/${home}`}
         journeys={opened}
         versions={versions}
+        diagrams={diagrams}
         pages={pages}
       />
     </main>
